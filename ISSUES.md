@@ -15,7 +15,7 @@ Resolved entries below are compact references retained for live links; Git histo
 - [SYNC — Mail synchronization and action reliability](#sync): [SY10](#sy10)
 - [GOAUTH — Google OAuth client setup](#goauth): no unresolved issue recorded
 - [CHAT — Chat composer sender review](#chat): no unresolved issue recorded
-- [MAINT — Maintenance and documentation](#maint): [D2](#d2), [MA12](#ma12), [MA13](#ma13), [MA14](#ma14)
+- [MAINT — Maintenance and documentation](#maint): [D2](#d2), [MA12](#ma12), [MA13](#ma13), [MA14](#ma14), [MA15](#ma15)
 - [AI — AI development workflows](#ai): [AI6](#ai6)
 - [WAILS — Desktop framework migration assessment](#wails): [WA1](#wa1)
 - [DS — Reading-first redesign](#ds): no unresolved issue recorded
@@ -580,6 +580,16 @@ Project: [MAINT](PLAN.md#maint).
 - **Severity / proposed priority / status:** low / P3 / open.
 - **Evidence / impact:** `tools/project_markdown.py` `slugify` drops punctuation and then collapses runs of whitespace into one hyphen, and `anchors()` registers only that slug (plus explicit `<a id>` anchors). For a heading such as `Assumptions / test environment`, GitHub renders `#assumptions--test-environment`, but the checker registers only `#assumptions-test-environment`: it rejects the correct link and accepts a broken one (headings with ` + `, ` & ` or ` / ` work today only through explicit anchors). A link of the collapsed form passed `tools/check-doc-links.py` yet was broken on GitHub (fixed in `docs/wails-v3/ASSESSMENT.md` with an explicit anchor). Also, run without arguments the checker covers only uncommitted changes, so on a clean tree it checks 0 paths; a baseline doc recorded that as a pass.
 - **Resolution criteria:** `slugify` matches GitHub (each space becomes a hyphen, no collapsing), so the checker accepts only slugs GitHub renders (or explicit `<a id>` anchors), a regression test covers a heading with ` / ` and ` + `, any existing links it then reports are fixed, and the no-argument behaviour is either documented in CONTRIBUTING or prints a hint when it checks 0 paths.
+
+<a id="ma15"></a>
+
+### MA15 — Echo 4.16.0 has four open security advisories
+
+- **Owner / milestone:** [MAINT](PLAN.md#maint) / unassigned; seen 2026-11-26 in GitHub Dependabot alerts 1–4.
+- **Severity / proposed priority / status:** low for release builds (advisories rated 1 critical, 3 high) / P2 / open.
+- **Problem:** `go.mod` has `github.com/labstack/echo/v4` v4.16.0 (indirect, through Wails). Advisories: GHSA-cxf3-9h37-7rr8 (critical, rejected WebSocket upgrades can bypass route-level access controls), GHSA-9969-6676-49h5 (high, WebSocket proxy retains connections), GHSA-h7wr-284f-5qvc (high, unbounded gzip expansion in `Decompress`), GHSA-f48p-c9v4-h7xv (high, unbounded `BodyDump` capture). All are fixed in 4.16.1.
+- **Impact / evidence:** `go list -deps` on 2026-11-26 includes Echo with the `dev` tag (Wails dev server) and not with `webkit2_41,mailven_creds,desktop,production,linux`. Exposure therefore appears limited to development builds. Other platforms' release builds and whether the dev server reaches the affected features were not checked.
+- **Resolution criteria:** Echo is at 4.16.1 or later, repository checks pass and the four alerts close.
 
 <a id="tf1"></a>
 
