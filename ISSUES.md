@@ -10,7 +10,7 @@ Resolved entries below are compact references retained for live links; Git histo
 
 ## Index
 
-- [SEND — Sending, privacy and compatibility](#send): [MA1](#ma1), [PD2](#pd2), [DAV1](#dav1), [DAV2](#dav2), [DAV3](#dav3)
+- [SEND — Sending, privacy and compatibility](#send): [MA1](#ma1), [PD2](#pd2), [DAV1](#dav1), [DAV2](#dav2), [DAV3](#dav3), [SD1](#sd1), [SD2](#sd2)
 - [API — Provider API activation and migration](#api): [MA4](#ma4)
 - [SYNC — Mail synchronization and action reliability](#sync): [SY10](#sy10)
 - [GOAUTH — Google OAuth client setup](#goauth): no unresolved issue recorded
@@ -99,6 +99,28 @@ Project: [SEND](PLAN.md#send).
 - **Owner / milestone:** [SEND](PLAN.md#send) / [SEND-1](PLAN.md#send-1).
 - **Severity / proposed priority / status:** medium / P1 / resolved.
 - **Resolution / evidence:** SEND-1 verified 2026-10-14. Ordinary autosave rejects requested S/MIME/PGP encryption failures before persistence or new sync; bodies and attachments never fall back to plaintext. Missing/unusable-key fixtures cover both composers and failed create/update, with prior rows unchanged. Plaintext and successful encrypted round trips and recovery regressions pass; independent acceptance passed. [Validation and limits](docs/validation/send-1.md). No real drafts or live providers were touched.
+
+<a id="sd1"></a>
+
+### SD1 — Some parent Message-IDs pass the reply filter but block the send
+
+- **Owner / milestone:** [SEND](PLAN.md#send); no milestone yet.
+- **Severity / proposed priority / status:** low / P3 / open.
+- **Problem:** `replyThreadHeaders` (`app/reply_threading.go`) drops parent IDs only when `smtp.ValidMessageID` rejects them. A non-ASCII ID is accepted by `net/mail`, so the send then requires SMTPUTF8 and fails on a server without it. There is no length limit and folding keeps one word whole, so a very long ID (close to 1000 bytes) fails the 998-byte line check in `ValidateMessage` (`internal/smtp/preflight.go`).
+- **Impact:** A reply or forward to such a message cannot be sent, contrary to the intent of dropping unusable parent IDs.
+- **Evidence:** static review of `3c88d34` on 2026-11-26; not reproduced with a test or a server.
+- **Resolution criteria:** Tests show that non-ASCII and overlong parent IDs are dropped (or safely sent) and the reply still sends.
+
+<a id="sd2"></a>
+
+### SD2 — `ValidMessageID` accepts surrounding whitespace
+
+- **Owner / milestone:** [SEND](PLAN.md#send); no milestone yet.
+- **Severity / proposed priority / status:** low / P3 / open.
+- **Problem:** `smtp.ValidMessageID` (`internal/smtp/preflight.go`) checks `strings.Fields`, which ignores leading and trailing whitespace, so an ID followed by CR LF is reported valid.
+- **Impact:** None known today: its only production caller passes `ensureAngleBrackets` output, which is trimmed first. A new caller could rely on the exported check and write an unsafe header value.
+- **Evidence:** static review of `3c88d34` on 2026-11-26; not reproduced with a test.
+- **Resolution criteria:** `TestValidMessageID` rejects leading or trailing whitespace, including CR and LF.
 
 <a id="api"></a>
 
