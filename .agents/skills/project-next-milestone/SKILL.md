@@ -7,7 +7,7 @@ model: sonnet
 
 Implement one milestone only, then stop. Use the requested roadmap or execution-plan path, defaulting to the invocation directory’s `PLAN.md`. A roadmap path alone does not authorize its proposed or deferred work. Resolve relative user paths from the shell working directory at invocation, before changing directories. Skill discovery does not change cwd.
 
-The `model` frontmatter is a Claude-only override. In Codex, retain the selected session model and effort; do not try to select Sonnet. No skill-specific effort is set in Claude.
+The `model` frontmatter is a Claude-only override. In Codex, retain the selected session model and effort; do not try to select Sonnet. No skill-specific effort is set in Claude. The override applies only when the skill loads as a real slash command (`/project-next-milestone ...` at the start of the prompt, not pasted as plain text), and only for that turn.
 
 ## Start
 
