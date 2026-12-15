@@ -14,7 +14,7 @@ export const settingDefaults: Partial<SettingValues> = {
   composerFormat: 'rich',
   readReceiptResponsePolicy: 'never',
   chatSendKey: 'ctrl-enter',
-  chatDisplayStyle: 'bubbles',
+  chatDisplayStyle: 'flat',
   chatRichStyle: 'reader',
   chatReadingWidth: 'standard',
   chatReadingFont: 'sans',

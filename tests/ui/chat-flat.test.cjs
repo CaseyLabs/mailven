@@ -56,7 +56,7 @@ const tokenColour = (page, name) => page.evaluate((n) => {
 }, name)
 
 describe('chat display styles', () => {
-  it('the default style renders bubbles: theirs left, mine right', ui.run({}, async (page) => {
+  it('Bubbles render theirs left, mine right', ui.run({ displayStyle: 'bubbles' }, async (page) => {
     await page.locator('[data-message-id="trip-5"]').waitFor()
     const rows = await bubbleRows(page)
     const mine = await myIds(page)
@@ -71,7 +71,7 @@ describe('chat display styles', () => {
     }
   }))
 
-  it('bubbles group by sender: name once, time and avatar on the last, joined corners', ui.run({}, async (page) => {
+  it('bubbles group by sender: name once, time and avatar on the last, joined corners', ui.run({ displayStyle: 'bubbles' }, async (page) => {
     await page.locator('[data-message-id="trip-5"]').waitFor()
     const by = Object.fromEntries((await bubbleRows(page)).map((r) => [r.id, r]))
     // trip-4 and trip-5 are one Priya group in a three-person chat.
@@ -98,7 +98,7 @@ describe('chat display styles', () => {
     await assertMessageBlocks(page, true)
   }))
 
-  it('a pending reply is my bubble on the right', ui.run({ beforeMount: `${composerFakes}\nwindow.__installComposerFakes(window)` }, async (page) => {
+  it('a pending reply is my bubble on the right', ui.run({ displayStyle: 'bubbles', beforeMount: `${composerFakes}\nwindow.__installComposerFakes(window)` }, async (page) => {
     const box = page.locator('[data-chat-composer] textarea')
     await box.fill('Pending reply')
     await box.press('Control+Enter')
@@ -117,7 +117,7 @@ describe('chat display styles', () => {
     assert.deepEqual(r, { bubble: null, avatar: true }, 'no bubble; the avatar spacer lines it up with my messages')
   }))
 
-  it('settings switch to Blocks at once and save it', ui.run({ allow: SETTINGS_SAVE }, async (page) => {
+  it('settings switch to Blocks at once and save it', ui.run({ displayStyle: 'bubbles', allow: SETTINGS_SAVE }, async (page) => {
     await ui.openSettings(page)
     await page.getByRole('tab', { name: 'Chat' }).click()
     await page.getByRole('button', { name: 'Message style' }).click()

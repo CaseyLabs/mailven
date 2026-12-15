@@ -55,7 +55,7 @@ const (
 	KeyChatAutoAdvance            = "chat_auto_advance"         // "next" or "previous": which chat opens after Done, Snooze, delete, or move
 	KeyChatShowLowGroup           = "chat_show_low_group"       // show the Low priority group under the All filter (defaults on)
 	KeySMIMEOnlineRevocation      = "smime_online_revocation"   // opt-in online certificate revocation checking
-	KeyChatDisplayStyle           = "chat_display_style"        // "bubbles" or "flat": how chat messages render
+	KeyChatDisplayStyle           = "chat_display_style"        // "flat" (default) or "bubbles": how chat messages render
 	KeyChatRichStyle              = "chat_rich_style"           // "reader" or "card": how newsletters and other rich mail render in chat
 	KeyChatCombineSenders         = "chat_combine_senders"      // combine each sender's threads into one chat (defaults on); read in SQL by message.senderCombinedExpr
 )
@@ -761,14 +761,14 @@ func (s *Store) SetChatReadingWidth(width string) error {
 	return fmt.Errorf("invalid chat reading width: %s", width)
 }
 
-// GetChatDisplayStyle returns how chat messages render: "bubbles" (default)
-// or "flat" (bubble-less transcript).
+// GetChatDisplayStyle returns how chat messages render: "flat" (default,
+// bubble-less blocks) or "bubbles".
 func (s *Store) GetChatDisplayStyle() (string, error) {
 	value, err := s.Get(KeyChatDisplayStyle)
-	if value == ChatDisplayStyleFlat {
+	if value == ChatDisplayStyleBubbles {
 		return value, err
 	}
-	return ChatDisplayStyleBubbles, err
+	return ChatDisplayStyleFlat, err
 }
 
 // SetChatDisplayStyle sets how chat messages render.

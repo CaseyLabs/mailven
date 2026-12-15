@@ -34,8 +34,8 @@
   ])
 
   const displayStyleOptions = $derived([
-    { value: 'bubbles', label: withDefault($_('settingsChat.displayStyleBubbles')) },
-    { value: 'flat', label: $_('settingsChat.displayStyleFlat') },
+    { value: 'bubbles', label: $_('settingsChat.displayStyleBubbles') },
+    { value: 'flat', label: withDefault($_('settingsChat.displayStyleFlat')) },
   ])
 
   const richStyleOptions = $derived([

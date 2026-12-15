@@ -793,8 +793,8 @@ func TestSetGetChatDisplayStyle(t *testing.T) {
 			store := NewStore(openTestDB(t))
 
 			got, err := store.GetChatDisplayStyle()
-			if err != nil || got != ChatDisplayStyleBubbles {
-				t.Fatalf("default = %q, %v; want bubbles", got, err)
+			if err != nil || got != ChatDisplayStyleFlat {
+				t.Fatalf("default = %q, %v; want flat", got, err)
 			}
 
 			err = store.SetChatDisplayStyle(tt.style)
@@ -802,7 +802,7 @@ func TestSetGetChatDisplayStyle(t *testing.T) {
 				if err == nil {
 					t.Fatal("expected error, got nil")
 				}
-				if got, _ := store.GetChatDisplayStyle(); got != ChatDisplayStyleBubbles {
+				if got, _ := store.GetChatDisplayStyle(); got != ChatDisplayStyleFlat {
 					t.Errorf("rejected value changed the setting to %q", got)
 				}
 				return

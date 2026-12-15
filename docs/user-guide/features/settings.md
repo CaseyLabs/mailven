@@ -152,7 +152,7 @@ The typeface for message text in an open chat: **Sans (Inter)** (default) or **S
 
 ### Message style
 
-**Bubbles** (default) shows other people's messages as bubbles on the left and yours on the right, in a different colour. Consecutive messages from one person join into one run, with the time once under it and, in a group chat, their first name once above it. **Blocks** shows every message left-aligned with the sender's name and time (and the picture when **Show pictures next to messages** is on), with your own messages labelled **You**.
+**Blocks** (default) shows every message left-aligned with the sender's name and time (and the picture when **Show pictures next to messages** is on), with your own messages labelled **You**. **Bubbles** shows other people's messages as bubbles on the left and yours on the right, in a different colour. Consecutive messages from one person join into one run, with the time once under it and, in a group chat, their first name once above it.
 
 ### How email looks in a chat
 

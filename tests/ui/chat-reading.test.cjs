@@ -51,14 +51,14 @@ describe('chat reading', () => {
     assert.equal(Math.round(b.y - (a.y + a.height)), 10, 'ten pixels between paragraphs')
   }))
 
-  it('bubble paragraphs are 8px apart', ui.run({ beforeMount: paragraphs }, async (page) => {
+  it('bubble paragraphs are 8px apart', ui.run({ beforeMount: paragraphs, displayStyle: 'bubbles' }, async (page) => {
     const ps = bubble(page, 'trip-5').locator('[data-message-text] p')
     await ps.first().waitFor()
     const [a, b] = [await ps.nth(0).boundingBox(), await ps.nth(1).boundingBox()]
     assert.equal(Math.round(b.y - (a.y + a.height)), 8, 'eight pixels between paragraphs')
   }))
 
-  it('bubbles sit in a centred column, 820px at most', ui.run({ width: 1800 }, async (page) => {
+  it('bubbles sit in a centred column, 820px at most', ui.run({ width: 1800, displayStyle: 'bubbles' }, async (page) => {
     const msg = bubble(page, 'trip-0')
     await msg.waitFor()
     const col = await msg.evaluate((el) => { const r = el.getBoundingClientRect(), p = el.parentElement.getBoundingClientRect(); return { width: r.width, left: r.left - p.left, right: p.right - r.right } })

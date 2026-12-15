@@ -312,7 +312,7 @@ keeps 54 rem, also centred. Blocks keep the left-aligned column.
 
 ## Message bubbles
 
-`chat_display_style` `bubbles` (the default, "Bubbles") renders text messages
+`chat_display_style` `bubbles` ("Bubbles") renders text messages
 as bubbles in the centred stream (`data-bubble="in|out"` on the row):
 
 - Theirs on the left on `bubble-in`, mine on the right on `bubble-out`, no
@@ -352,7 +352,7 @@ Blocks keep the day rule, show every message in full and have no event lines.
 
 ## Message block
 
-`chat_display_style` `flat` ("Blocks") keeps the DSR layout: every message is
+`chat_display_style` `flat` (the default, "Blocks") keeps the DSR layout: every message is
 one left-aligned block in `--chat-stream` with 16 px side padding:
 
 - A 32 px avatar column (`w-8`, the avatar only on a run's first message), then

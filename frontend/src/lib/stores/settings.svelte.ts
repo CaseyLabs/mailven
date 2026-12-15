@@ -34,7 +34,7 @@ let autostart = $state<boolean>(false)
 let spellcheckEnabled = $state<boolean>(true)
 let chatSendKey = $state<ChatSendKey>('ctrl-enter')
 let chatReadingWidth = $state<ChatReadingWidth>('standard')
-let chatDisplayStyle = $state<ChatDisplayStyle>('bubbles')
+let chatDisplayStyle = $state<ChatDisplayStyle>('flat')
 let chatRichStyle = $state<ChatRichStyle>('reader')
 let chatAutoAdvance = $state<ChatAutoAdvance>('next')
 let chatShowLowGroup = $state(true)
@@ -378,7 +378,7 @@ export async function loadSettings(): Promise<ThemeMode> {
     chatSendKey = sendKey === 'enter' ? 'enter' : 'ctrl-enter'
     chatAutoAdvance = autoAdvance === 'previous' ? 'previous' : 'next'
     chatShowLowGroup = showLowGroup ?? true
-    setChatDisplayStyle(displayStyle === 'flat' ? 'flat' : 'bubbles')
+    setChatDisplayStyle(displayStyle === 'bubbles' ? 'bubbles' : 'flat')
     setChatRichStyle(richStyle === 'card' ? 'card' : 'reader')
     setChatReadingWidth(readingWidth === 'narrow' || readingWidth === 'wide' ? readingWidth : 'standard')
     // Apply saved language (if set, overrides system detection from initI18n)

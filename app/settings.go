@@ -330,7 +330,7 @@ func (a *App) SetChatCombineSenders(combine bool) error {
 	return moveErr
 }
 
-// GetChatDisplayStyle returns how chat messages render ("bubbles" or "flat")
+// GetChatDisplayStyle returns how chat messages render ("flat", the default, or "bubbles")
 func (a *App) GetChatDisplayStyle() (string, error) {
 	return a.settingsStore.GetChatDisplayStyle()
 }

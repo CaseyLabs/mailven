@@ -34,7 +34,7 @@ const events = (page) => page.locator('[data-stream-event]').evaluateAll((els) =
 })))
 
 describe('chat stream events', () => {
-  it('Bubbles show membership and topic changes as centred lines and days as pills', ui.run({ beforeMount: eventTrip }, async (page) => {
+  it('Bubbles show membership and topic changes as centred lines and days as pills', ui.run({ beforeMount: eventTrip, displayStyle: 'bubbles' }, async (page) => {
     await page.locator('[data-message-id="trip-5"]').waitFor()
     const list = await events(page)
     assert.deepEqual(list.map((e) => [e.kind, e.text, e.names, e.before]), [
@@ -60,7 +60,7 @@ describe('chat stream events', () => {
 })
 
 describe('chat long messages', () => {
-  it('long text opens in full and folds to about six lines with its reading time', ui.run({ beforeMount: eventTrip }, async (page) => {
+  it('long text opens in full and folds to about six lines with its reading time', ui.run({ beforeMount: eventTrip, displayStyle: 'bubbles' }, async (page) => {
     const text = page.locator('[data-message-id="trip-5"] [data-long]')
     const button = page.locator('[data-message-id="trip-5"] [data-read-full]')
     await button.waitFor()
