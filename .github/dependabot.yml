@@ -1,0 +1,50 @@
+# Dependabot opens dependency update PRs; .github/workflows/dependabot-automerge.yml
+# turns on auto-merge for them, and GitHub merges each one only after the main
+# branch ruleset's required CI checks pass. Releases stay manual (release.yml).
+version: 2
+
+updates:
+  - package-ecosystem: "gomod"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    # Wait a week before adopting a new release (security updates skip this).
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "fix"
+      include: "scope"
+    groups:
+      go-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "fix"
+      include: "scope"
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "fix"
+      include: "scope"
+    groups:
+      actions:
+        patterns:
+          - "*"

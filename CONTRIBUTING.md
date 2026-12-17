@@ -57,6 +57,10 @@ When all of a feature's milestones are done or an audit pass is complete, land t
 3. After the squash commit succeeds, push `main` to its configured upstream.
 4. Run `git branch -D <branch>` only after `git diff main <branch>` prints nothing.
 
+## Dependency updates
+
+Dependabot (`.github/dependabot.yml`) opens monthly update PRs for Go modules, the `frontend/` npm packages and GitHub Actions. It waits 7 days before adopting a new release, and security updates skip that wait. `.github/workflows/dependabot-automerge.yml` turns on auto-merge for each Dependabot PR. GitHub squash-merges it only after the `main` ruleset's required checks (Lint, Type check, Test, UI tests) pass, and a failing check leaves the PR open for review. Merges never publish a release: `release.yml` runs only on a pushed `v*` tag or when started by hand. Workflow actions are pinned to full commit SHAs with a version comment, and Dependabot keeps them current.
+
 ## Workflow helpers
 
 These standard-library helpers reduce repeated shell recipes and returned context. They preserve the existing lifecycle and authorization rules; only the [unattended runner](#unattended-milestone-runs) selects milestones, and none performs review, authorizes live work or marks acceptance complete. Required guidance already read in a session may be reused while unchanged; new sessions load it again.
