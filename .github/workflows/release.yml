@@ -26,10 +26,10 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-22.04
+          - os: ubuntu-26.04
             platform: linux
             arch: amd64
-          - os: ubuntu-22.04-arm
+          - os: ubuntu-26.04-arm
             platform: linux
             arch: arm64
           - os: macos-latest
@@ -154,10 +154,10 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             arch: x86_64
             go_arch: amd64
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             arch: aarch64
             go_arch: arm64
     runs-on: ${{ matrix.os }}
@@ -176,7 +176,7 @@ jobs:
           sudo apt-get update
           # Primary: normal install (phased-updates opt-in is CI hygiene —
           # runners aren't a user population).
-          # Fallback: EXACT noble release-pocket versions. Ubuntu can leave
+          # Fallback: EXACT resolute (26.04) release-pocket versions. Ubuntu can leave
           # -updates/-security unsatisfiable after pulling a bad update
           # (2026-09-17: bubblewrap 0.9.0-1ubuntu0.2 published + deleted
           # same day WITHOUT restoring ubuntu0.1, while updates-flatpak
@@ -184,12 +184,12 @@ jobs:
           # arches until mirrors carried the redone 0.9.0-1ubuntu0.3).
           # The release pocket is frozen and never deleted, and its
           # versions interlock by definition, so this set always installs
-          # (verified co-installable). NOT -t noble: Default-Release
-          # matches by codename too, so all noble-* pockets get pinned and
+          # (verified co-installable). NOT -t resolute: Default-Release
+          # matches by codename too, so all resolute-* pockets get pinned and
           # the broken updates candidate still wins. Versions are
-          # noble-specific — refresh if the runner image moves off 24.04.
+          # resolute-specific — refresh if the runner image moves off 26.04.
           sudo apt-get install -y -o APT::Get::Always-Include-Phased-Updates=true flatpak flatpak-builder \
-            || sudo apt-get install -y flatpak=1.14.6-1 libflatpak0=1.14.6-1 bubblewrap=0.9.0-1build1 flatpak-builder=1.4.2-1build2
+            || sudo apt-get install -y flatpak=1.16.6-1 libflatpak0=1.16.6-1 bubblewrap=0.11.1-1 flatpak-builder=1.4.8-1
 
       - name: Add Flathub repository
         run: flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
@@ -199,6 +199,20 @@ jobs:
           flatpak install -y --user flathub \
             org.gnome.Platform//50 \
             org.gnome.Sdk//50
+
+      # The Flatpak packages the binary built on the ubuntu-26.04 runner. It runs
+      # inside the GNOME runtime, so the binary must not need a newer glibc than
+      # the runtime ships, or the Flatpak would fail to start for every user.
+      - name: Check the binary's glibc needs fit the Flatpak runtime
+        run: |
+          bin=linux-build/build/bin/mailven-binary-${{ matrix.go_arch }}.bin
+          need=$(objdump -T "$bin" | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sed 's/GLIBC_//' | sort -uV | tail -n1)
+          have=$(flatpak run --user --command=ldd org.gnome.Sdk//50 --version | head -n1 | grep -oE '[0-9]+\.[0-9]+$')
+          printf 'binary needs glibc %s; GNOME 50 runtime has %s\n' "$need" "$have"
+          if [ "$(printf '%s\n%s\n' "$need" "$have" | sort -V | tail -n1)" != "$have" ]; then
+            printf 'binary needs a newer glibc than the Flatpak runtime\n' >&2
+            exit 1
+          fi
 
       - name: Build Flatpak from this checkout
         run: |
@@ -225,7 +239,7 @@ jobs:
     # Only for a real tag. Creates a DRAFT prerelease; publishing is manual.
     if: github.ref_type == 'tag' && (github.event_name == 'push' || !inputs.dry_run)
     needs: [build, build-flatpak]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     env:
