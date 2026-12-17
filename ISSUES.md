@@ -15,7 +15,7 @@ Resolved entries below are compact references retained for live links; Git histo
 - [SYNC — Mail synchronization and action reliability](#sync): [SY10](#sy10)
 - [GOAUTH — Google OAuth client setup](#goauth): no unresolved issue recorded
 - [CHAT — Chat composer sender review](#chat): no unresolved issue recorded
-- [MAINT — Maintenance and documentation](#maint): [D2](#d2), [MA12](#ma12), [MA13](#ma13), [MA14](#ma14), [MA16](#ma16), [MA17](#ma17)
+- [MAINT — Maintenance and documentation](#maint): [D2](#d2), [MA12](#ma12), [MA13](#ma13), [MA14](#ma14), [MA17](#ma17)
 - [AI — AI development workflows](#ai): [AI6](#ai6)
 - [WAILS — Desktop framework migration assessment](#wails): [WA1](#wa1)
 - [DS — Reading-first redesign](#ds): no unresolved issue recorded
@@ -580,16 +580,6 @@ Project: [MAINT](PLAN.md#maint).
 - **Severity / proposed priority / status:** low / P3 / open.
 - **Evidence / impact:** `tools/project_markdown.py` `slugify` drops punctuation and then collapses runs of whitespace into one hyphen, and `anchors()` registers only that slug (plus explicit `<a id>` anchors). For a heading such as `Assumptions / test environment`, GitHub renders `#assumptions--test-environment`, but the checker registers only `#assumptions-test-environment`: it rejects the correct link and accepts a broken one (headings with ` + `, ` & ` or ` / ` work today only through explicit anchors). A link of the collapsed form passed `tools/check-doc-links.py` yet was broken on GitHub (fixed in `docs/wails-v3/ASSESSMENT.md` with an explicit anchor). Also, run without arguments the checker covers only uncommitted changes, so on a clean tree it checks 0 paths; a baseline doc recorded that as a pass.
 - **Resolution criteria:** `slugify` matches GitHub (each space becomes a hyphen, no collapsing), so the checker accepts only slugs GitHub renders (or explicit `<a id>` anchors), a regression test covers a heading with ` / ` and ` + `, any existing links it then reports are fixed, and the no-argument behaviour is either documented in CONTRIBUTING or prints a hint when it checks 0 paths.
-
-<a id="ma16"></a>
-
-### MA16 — minimatch 10.2.6 has an `escape()` advisory with no 10.x fix
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / unassigned; seen 2026-12-16 in GitHub Dependabot alert 7.
-- **Severity / proposed priority / status:** low (advisory rated moderate) / P3 / open.
-- **Problem:** GHSA-c859-jr93-m5j4: `minimatch.escape()` output can match more or less than the literal input in >= 7.4.0, <= 11.0.7, fixed only in 11.0.8. `frontend/package-lock.json` has minimatch 10.2.6, a development dependency of ESLint, `@eslint/config-array` and `@typescript-eslint/typescript-estree`, which all require `^10`. No 10.x release has the fix, so it cannot be upgraded without an `overrides` entry that forces a major version under ESLint.
-- **Impact / evidence:** not reachable. A 2026-12-16 search of `frontend/node_modules` found no caller of `escape()` outside minimatch itself, and Mailven's own code, tests and tools do not import minimatch. It runs only in lint, never in the app.
-- **Resolution criteria:** ESLint and typescript-eslint accept a fixed minimatch (11.0.8+ or a 10.x backport) and the lockfile moves to it, or the owner dismisses alert 7 on GitHub as "vulnerable code is not actually used".
 
 <a id="ma17"></a>
 
