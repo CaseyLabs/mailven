@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@iconify/svelte": "^5.2.5",
-    "@tanstack/svelte-virtual": "^3.13.59",
+    "@tanstack/svelte-virtual": "^3.13.60",
     "@tiptap/core": "^3.35.2",
     "@tiptap/extension-image": "^3.35.2",
     "@tiptap/extension-placeholder": "^3.35.2",
