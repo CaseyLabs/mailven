@@ -57,11 +57,16 @@ DESTDIR ?=
 UNAME_S := $(shell uname -s)
 
 # Wails names the macOS bundle from wails.json, including case.
+# Skipped on Windows: make runs $(shell) through cmd.exe there, which does not
+# treat single quotes as quoting, so the awk program breaks; the bundle name is
+# only used on macOS anyway.
+ifneq ($(OS),Windows_NT)
 WAILS_APP_NAME := $(shell awk -F '"' '/^[[:space:]]*"name"[[:space:]]*:/ {print $$4; exit}' wails.json)
 ifeq ($(strip $(WAILS_APP_NAME)),)
 $(error Cannot read the app name from wails.json)
 endif
 MACOS_BUNDLE := $(WAILS_APP_NAME).app
+endif
 
 # Default target
 all: build
