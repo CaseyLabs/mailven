@@ -48,7 +48,6 @@ const repeatFake = `{ const A = window.go.app.App, get = A.GetSenderChat
   } }`
 
 const openTrail = async (page, last = 'news-3') => {
-  await page.getByRole('button', { name: 'Low priority (2)' }).click()
   await row(page, 'Trail Magazine').click()
   await bubble(page, last).waitFor()
 }
@@ -93,7 +92,6 @@ describe('chat presentation', () => {
   }))
 
   it('the subject heading sticks to the top of the stream while scrolling', ui.run({ height: 500, beforeMount: longSenderFake }, async (page) => {
-    await page.getByRole('button', { name: 'Low priority (2)' }).click()
     await row(page, 'Trail Magazine').click()
     await bubble(page, 'news-13').waitFor()
     const log = page.getByRole('log')
@@ -125,7 +123,6 @@ describe('chat presentation', () => {
   }))
 
   it('sender chat with several subjects (Blocks)', ui.run({ beforeMount: senderFake, displayStyle: 'flat' }, async (page) => {
-    await page.getByRole('button', { name: 'Low priority (2)' }).click()
     await row(page, 'Trail Magazine').click()
     await bubble(page, 'news-3').waitFor()
     assert.deepEqual(await subjects(page), ['Ten autumn hikes', 'Members-only gear sale'], 'each subject run gets one heading; Re: continues it')
@@ -136,7 +133,6 @@ describe('chat presentation', () => {
   }))
 
   it('each subject ends with a Reply that answers that subject in the reply box', ui.run({ beforeMount: withComposer(senderFake) }, async (page) => {
-    await page.getByRole('button', { name: 'Low priority (2)' }).click()
     await row(page, 'Trail Magazine').click()
     await bubble(page, 'news-3').waitFor()
     const replies = page.getByRole('log').locator('[data-subject-reply]')
@@ -218,7 +214,6 @@ describe('chat presentation', () => {
     await row(page, 'Omar Haddad').click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Combine messages from this sender' }).click()
     await page.getByRole('button', { name: 'Undo', exact: true }).first().click()
-    await page.getByRole('button', { name: 'Low priority (2)' }).click()
     await row(page, 'Trail Magazine').click({ button: 'right' })
     assert.equal(await page.getByRole('menuitem', { name: 'Combine messages from this sender' }).count(), 0, 'a sender chat offers only Split')
     await page.getByRole('menuitem', { name: 'Show as separate threads' }).click()

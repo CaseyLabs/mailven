@@ -2,7 +2,7 @@
 // Provides reactive state for application settings
 
 // @ts-ignore - wailsjs path
-import { GetMessageListDensity, GetMessageListSortOrder, GetThemeMode, GetShowTitleBar, GetRunBackground, GetStartHidden, GetAutostart, GetLanguage, GetComposerMode, GetMailtoMode, GetComposerFormat, GetNativeTitleBar, GetAlwaysLoadImages, GetDarkMailContent, GetDarkComposerBody, GetShowMessagePreview, GetSpellcheckEnabled, GetSpellcheckLanguages, GetSpellcheckCustomWords, GetChatSendKey, GetChatAutoAdvance, GetChatShowLowGroup, GetChatReadingWidth, GetChatDisplayStyle, GetChatRichStyle, GetChatShowAvatars, GetChatHoverActions, GetChatMessageAvatars, GetChatReadingFont } from '../../../wailsjs/go/app/App'
+import { GetMessageListDensity, GetMessageListSortOrder, GetThemeMode, GetShowTitleBar, GetRunBackground, GetStartHidden, GetAutostart, GetLanguage, GetComposerMode, GetMailtoMode, GetComposerFormat, GetNativeTitleBar, GetAlwaysLoadImages, GetDarkMailContent, GetDarkComposerBody, GetShowMessagePreview, GetSpellcheckEnabled, GetSpellcheckLanguages, GetSpellcheckCustomWords, GetChatSendKey, GetChatAutoAdvance, GetChatReadingWidth, GetChatDisplayStyle, GetChatRichStyle, GetChatShowAvatars, GetChatHoverActions, GetChatMessageAvatars, GetChatReadingFont } from '../../../wailsjs/go/app/App'
 import { setLocale as setI18nLocale, resolveLocale } from '$lib/i18n'
 import { filterSupportedDicts } from '$lib/spellcheck/locales'
 import { loadDateFnsLocale, getDateFnsLocale } from '$lib/i18n/dateFnsLocale'
@@ -37,7 +37,6 @@ let chatReadingWidth = $state<ChatReadingWidth>('standard')
 let chatDisplayStyle = $state<ChatDisplayStyle>('flat')
 let chatRichStyle = $state<ChatRichStyle>('reader')
 let chatAutoAdvance = $state<ChatAutoAdvance>('next')
-let chatShowLowGroup = $state(true)
 let spellcheckLanguages = $state<string[]>([])
 let spellcheckCustomWords = $state<string[]>([])
 let language = $state<string>('')
@@ -128,14 +127,6 @@ export function getChatAutoAdvance(): ChatAutoAdvance {
 
 export function setChatAutoAdvance(v: ChatAutoAdvance) {
   chatAutoAdvance = v
-}
-
-export function getChatShowLowGroup(): boolean {
-  return chatShowLowGroup
-}
-
-export function setChatShowLowGroup(v: boolean) {
-  chatShowLowGroup = v
 }
 
 export function getSpellcheckEnabled(): boolean {
@@ -321,7 +312,7 @@ export function setShowMessagePreview(v: boolean) {
 // Load settings from backend (call on app startup)
 export async function loadSettings(): Promise<ThemeMode> {
   try {
-    const [density, sortOrder, theme, titleBar, runBg, startHid, autoSt, lang, compMode, mailMode, compFormat, nativeTB, alwaysImages, darkMail, darkComposer, messagePreview, scEnabled, scLangs, scWords, sendKey, autoAdvance, showLowGroup, readingWidth, displayStyle, richStyle, showAvatars, hoverActions, messageAvatars, readingFont] = await Promise.all([
+    const [density, sortOrder, theme, titleBar, runBg, startHid, autoSt, lang, compMode, mailMode, compFormat, nativeTB, alwaysImages, darkMail, darkComposer, messagePreview, scEnabled, scLangs, scWords, sendKey, autoAdvance, readingWidth, displayStyle, richStyle, showAvatars, hoverActions, messageAvatars, readingFont] = await Promise.all([
       GetMessageListDensity(),
       GetMessageListSortOrder(),
       GetThemeMode(),
@@ -343,7 +334,6 @@ export async function loadSettings(): Promise<ThemeMode> {
       GetSpellcheckCustomWords(),
       GetChatSendKey(),
       GetChatAutoAdvance(),
-      GetChatShowLowGroup(),
       GetChatReadingWidth(),
       GetChatDisplayStyle(),
       GetChatRichStyle(),
@@ -377,7 +367,6 @@ export async function loadSettings(): Promise<ThemeMode> {
     spellcheckCustomWords = scWords ?? []
     chatSendKey = sendKey === 'enter' ? 'enter' : 'ctrl-enter'
     chatAutoAdvance = autoAdvance === 'previous' ? 'previous' : 'next'
-    chatShowLowGroup = showLowGroup ?? true
     setChatDisplayStyle(displayStyle === 'bubbles' ? 'bubbles' : 'flat')
     setChatRichStyle(richStyle === 'card' ? 'card' : 'reader')
     setChatReadingWidth(readingWidth === 'narrow' || readingWidth === 'wide' ? readingWidth : 'standard')

@@ -1,9 +1,9 @@
 <script lang="ts">
   // ChatList — the mail section's list pane: chats for the current scope
-  // (unified inbox, an account inbox, or any folder), grouped into Pinned,
-  // Chats and Low priority (each collapsible, and trimmable to its first few
-  // rows with "Show fewer", both remembered across sessions; Low starts
-  // collapsed), with paged loading.
+  // (unified inbox, an account inbox, or any folder), grouped into Pinned and
+  // Chats (each collapsible, and trimmable to its first few rows with "Show
+  // fewer", both remembered across sessions), with paged loading.
+  // Low priority chats mix into All; the Primary filter leaves them out.
   //
   // Exposes the same ref API App.svelte uses on MessageList (selection,
   // open, delete, move, sync) so keyboard shortcuts keep working, plus the
@@ -13,7 +13,7 @@
   import type ChatRow from './ChatRow.svelte'
   import ChatListSection from './ChatListSection.svelte'
   import ChatListHeader from './ChatListHeader.svelte'
-  import ChatLowGroupHeader from './ChatLowGroupHeader.svelte'
+  import ChatLowActions from './ChatLowActions.svelte'
   import ChatListEmpty from './ChatListEmpty.svelte'
   import ChatLoadOlder from './ChatLoadOlder.svelte'
   import ChatServerSearch from './ChatServerSearch.svelte'
@@ -24,7 +24,7 @@
   import { contactPhotos } from '$lib/stores/contactPhotos.svelte'
   import { getLayoutMode, hideViewer, showSidebar, isSidebarHidden, toggleActiveSidebar } from '$lib/stores/layout.svelte'
   import { setFocusedPane } from '$lib/stores/keyboard.svelte'
-  import { getChatAutoAdvance, getChatShowLowGroup } from '$lib/stores/settings.svelte'
+  import { getChatAutoAdvance } from '$lib/stores/settings.svelte'
   import { type ChatGroup, isChatGroupExpanded, isChatGroupShowingFewer, toggleChatGroupExpanded, toggleChatGroupShowFewer } from '$lib/stores/uiState.svelte'
   import { SyncFolder } from '../../../../wailsjs/go/app/App'
   import { canToggleSenderChat, GROUP_FEWER_CAP, rowPeople, trimGroup } from './chatFormat'
@@ -69,11 +69,6 @@
     })
   })
 
-  $effect(() => {
-    const show = getChatShowLowGroup()
-    untrack(() => chatList.setShowLowGroup(show))
-  })
-
   onMount(() => chatList.start())
 
   // Load avatars for everyone visible in the loaded rows.
@@ -95,33 +90,30 @@
   // Rows by group. Only the All filter groups; other filters are flat.
   const grouped = $derived(chatList.filter === 'all' && !chatList.isSearch)
   const groups = $derived.by(() => {
-    if (!grouped) return { pinned: [], main: chatList.items, low: [] }
-    const g: Record<'pinned' | 'main' | 'low', ChatItem[]> = { pinned: [], main: [], low: [] }
-    for (const c of chatList.items) g[c.isPinned ? 'pinned' : c.isLowPriority ? 'low' : 'main'].push(c)
+    if (!grouped) return { pinned: [], main: chatList.items }
+    const g: Record<'pinned' | 'main', ChatItem[]> = { pinned: [], main: [] }
+    for (const c of chatList.items) g[c.isPinned ? 'pinned' : 'main'].push(c)
     return g
   })
-  const { pinned, main, low } = $derived(groups)
-  const showLowGroup = $derived(grouped && chatList.lowCount > 0)
-  // Chats gets a header (and so can collapse) only beside another group.
-  const chatsHeader = $derived(pinned.length > 0 || showLowGroup)
+  const { pinned, main } = $derived(groups)
+  // Chats gets a header (and so can collapse) only beside Pinned.
+  const chatsHeader = $derived(pinned.length > 0)
   const pinnedOpen = $derived(isChatGroupExpanded('pinned'))
   const chatsOpen = $derived(!chatsHeader || isChatGroupExpanded('chats'))
-  const lowOpen = $derived(isChatGroupExpanded('low'))
 
   // A group set to "Show fewer" lists its first few rows (see trimGroup).
   // Chats trims only beside another group.
   const trimmed = (group: ChatGroup, items: ChatItem[]) => trimGroup(items, isChatGroupShowingFewer(group), selectedKey)
   const pinnedShown = $derived(trimmed('pinned', pinned))
   const mainShown = $derived(chatsHeader ? trimmed('chats', main) : main)
-  const lowShown = $derived(trimmed('low', low))
 
   // The group's "Show fewer" / hidden-rows button text, or undefined when
   // there is nothing to trim. hidden formats the count of rows (of total)
   // not shown.
-  function fewerLabel(group: ChatGroup, items: ChatItem[], shown: ChatItem[], hidden: (count: number) => string, total = items.length): string | undefined {
+  function fewerLabel(group: ChatGroup, items: ChatItem[], shown: ChatItem[], hidden: (count: number) => string): string | undefined {
     if (items.length <= GROUP_FEWER_CAP) return undefined
     if (!isChatGroupShowingFewer(group)) return $_('chat.showFewer')
-    return shown.length < items.length ? hidden(total - shown.length) : undefined
+    return shown.length < items.length ? hidden(items.length - shown.length) : undefined
   }
   const moreInGroup = (count: number) => $_('chat.moreInGroup', { values: { count } })
   const pinnedFewer = $derived(fewerLabel('pinned', pinned, pinnedShown, (count) => $_('chat.morePinned', { values: { count } })))
@@ -129,23 +121,17 @@
   const chatsFewer = $derived(
     chatsHeader ? fewerLabel('chats', main, mainShown, (count) => (chatList.hasMore ? $_('chat.showMore') : moreInGroup(count))) : undefined,
   )
-  const lowFewer = $derived(fewerLabel('low', low, lowShown, moreInGroup, Math.max(chatList.lowCount, low.length)))
 
   // Keyboard navigation order: what's on screen, top to bottom.
-  const visible = $derived([...(pinnedOpen ? pinnedShown : []), ...(chatsOpen ? mainShown : []), ...(lowOpen ? lowShown : [])])
+  const visible = $derived([...(pinnedOpen ? pinnedShown : []), ...(chatsOpen ? mainShown : [])])
   // Whether another page could add rows on screen: some open group shows
   // all of its rows and could still get more. Pinned chats sort first, so
-  // once any other row is loaded no page adds pinned rows; Low stops growing
-  // once all lowCount rows are loaded.
-  const canGrow = $derived(
-    (pinnedOpen && main.length === 0 && low.length === 0) ||
-      (chatsOpen && mainShown.length === main.length) ||
-      (showLowGroup && lowOpen && lowShown.length === low.length && low.length < chatList.lowCount),
-  )
+  // once any other row is loaded no page adds pinned rows.
+  const canGrow = $derived((pinnedOpen && main.length === 0) || (chatsOpen && mainShown.length === main.length))
 
   // Load the next page when the list is scrolled near its end, and keep
   // loading while it doesn't fill the view (e.g. a page of mostly collapsed
-  // low-priority rows). Runs after each render, so new rows are measured.
+  // pinned rows). Runs after each render, so new rows are measured.
   function nearEnd(): boolean {
     if (!listRef) return false
     return listRef.scrollHeight - listRef.scrollTop - listRef.clientHeight < 400
@@ -440,6 +426,7 @@
     isUnified={chatList.isUnified}
     {folderId}
     filter={chatList.effectiveFilter}
+    snoozedCount={chatList.snoozedCount}
     isSearch={chatList.isSearch}
     query={chatList.query}
     {syncBusy}
@@ -465,15 +452,12 @@
     {#if chatList.items.length === 0 && (chatList.error || !chatList.loading)}
       <ChatListEmpty failed={!!chatList.error} {folderType} {neverSynced} {syncBusy} onSyncNow={toggleFolderSync} {onAddAccount} />
     {:else}
+      {#if chatList.filter === 'low' && !chatList.isSearch}<ChatLowActions onArchived={reloadAfterUndo} />{/if}
       {#if pinned.length > 0}{@render group($_('chat.pinned'), pinnedShown, 'pinned', pinnedFewer, true)}{/if}
       {#if grouped}
         {#if main.length > 0}{@render group($_('chat.chats'), mainShown, 'chats', chatsFewer, chatsHeader)}{/if}
       {:else}
         {@render group('', main)}
-      {/if}
-      {#if showLowGroup}
-        <ChatLowGroupHeader onArchived={reloadAfterUndo} />
-        {#if lowOpen}{@render group($_('chat.filterLow'), lowShown, 'low', lowFewer, false)}{/if}
       {/if}
     {/if}
     {#if chatList.loading && chatList.items.length > 0}

@@ -17,7 +17,6 @@ const twoSubjects = `{ const A = window.go.app.App, get = A.GetSenderChat
   } }`
 
 const openSenderChat = async (page) => {
-  await page.getByRole('button', { name: 'Low priority (2)' }).click()
   await page.locator('[data-chat-row]', { hasText: 'Trail Magazine' }).click()
 }
 

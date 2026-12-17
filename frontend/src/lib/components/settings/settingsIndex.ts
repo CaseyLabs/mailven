@@ -57,7 +57,6 @@ export const settingsIndex: SettingsIndexEntry[] = [
   t('notify-priority-only', 'notifyPriorityOnly'),
   t('hover-actions', 'hoverActions', true),
   t('combine-senders', 'combineSenders', true),
-  t('show-low-group', 'showLowGroup', true),
 
   { id: 'always-load-images', tab: 'images', label: 'settingsGeneral.alwaysLoadImages', help: 'settingsGeneral.alwaysLoadImagesHelp' },
   { id: 'image-allowlist', tab: 'images', label: 'settingsSearch.imageAllowlist', help: 'images.listHelp' },

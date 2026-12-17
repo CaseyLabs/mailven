@@ -2,8 +2,8 @@
 // (UX-CTRL-1): one write to the backend, then the matching reactive store so
 // the rest of the UI follows.
 // @ts-ignore - wailsjs path
-import { SetMarkAsReadDelay, SetMessageListDensity, SetThemeMode, SetShowTitleBar, SetNativeTitleBar, SetRunBackground, SetStartHidden, SetAutostart, SetLanguage, SetDarkMailContent, SetDarkComposerBody, SetShowMessagePreview, SetReadReceiptResponsePolicy, SetComposerMode, SetMailtoMode, SetComposerFormat, SetSpellcheckEnabled, SetSpellcheckLanguages, SetAlwaysLoadImages, SetChatSendKey, SetChatReadingWidth, SetChatDisplayStyle, SetChatRichStyle, SetChatShowAvatars, SetChatHoverActions, SetChatMessageAvatars, SetChatReadingFont, SetChatIncludeQuote, SetChatAutoAdvance, SetChatNotifyPriorityOnly, SetChatShowLowGroup, SetChatCombineSenders } from '../../../../wailsjs/go/app/App.js'
-import { setMessageListDensity, setThemeMode, setShowTitleBar, setNativeTitleBar, setRunBackground, setStartHidden, setAutostart, setLanguage, setDarkMailContent, setDarkComposerBody, setShowMessagePreview, setComposerMode, setMailtoMode, setComposerFormat, setSpellcheckEnabled, setSpellcheckLanguages, setAlwaysLoadImages, setChatSendKey, setChatReadingWidth, setChatDisplayStyle, setChatRichStyle, setChatShowAvatars, setChatHoverActions, setChatMessageAvatars, setChatReadingFont, setChatAutoAdvance, setChatShowLowGroup, type MessageListDensity, type ThemeMode, type ComposerMode, type ComposerFormat, type ChatSendKey, type ChatReadingWidth, type ChatDisplayStyle, type ChatRichStyle, type ChatReadingFont, type ChatAutoAdvance } from '$lib/stores/settings.svelte'
+import { SetMarkAsReadDelay, SetMessageListDensity, SetThemeMode, SetShowTitleBar, SetNativeTitleBar, SetRunBackground, SetStartHidden, SetAutostart, SetLanguage, SetDarkMailContent, SetDarkComposerBody, SetShowMessagePreview, SetReadReceiptResponsePolicy, SetComposerMode, SetMailtoMode, SetComposerFormat, SetSpellcheckEnabled, SetSpellcheckLanguages, SetAlwaysLoadImages, SetChatSendKey, SetChatReadingWidth, SetChatDisplayStyle, SetChatRichStyle, SetChatShowAvatars, SetChatHoverActions, SetChatMessageAvatars, SetChatReadingFont, SetChatIncludeQuote, SetChatAutoAdvance, SetChatNotifyPriorityOnly, SetChatCombineSenders } from '../../../../wailsjs/go/app/App.js'
+import { setMessageListDensity, setThemeMode, setShowTitleBar, setNativeTitleBar, setRunBackground, setStartHidden, setAutostart, setLanguage, setDarkMailContent, setDarkComposerBody, setShowMessagePreview, setComposerMode, setMailtoMode, setComposerFormat, setSpellcheckEnabled, setSpellcheckLanguages, setAlwaysLoadImages, setChatSendKey, setChatReadingWidth, setChatDisplayStyle, setChatRichStyle, setChatShowAvatars, setChatHoverActions, setChatMessageAvatars, setChatReadingFont, setChatAutoAdvance, type MessageListDensity, type ThemeMode, type ComposerMode, type ComposerFormat, type ChatSendKey, type ChatReadingWidth, type ChatDisplayStyle, type ChatRichStyle, type ChatReadingFont, type ChatAutoAdvance } from '$lib/stores/settings.svelte'
 import { syncSpellcheckLanguagesIfActive } from '$lib/spellcheck/settings'
 
 /** Every setting these tabs change, keyed by the name its control uses. */
@@ -38,7 +38,6 @@ export interface SettingValues {
   chatIncludeQuote: boolean
   chatAutoAdvance: string
   chatCombineSenders: boolean
-  chatShowLowGroup: boolean
   chatNotifyPriorityOnly: boolean
   // Images
   alwaysLoadImages: boolean
@@ -88,7 +87,6 @@ const writers: Writers = {
   chatIncludeQuote: async (v) => { await SetChatIncludeQuote(v) },
   chatAutoAdvance: async (v) => { await SetChatAutoAdvance(v); setChatAutoAdvance(v as ChatAutoAdvance) },
   chatCombineSenders: async (v) => { await SetChatCombineSenders(v) },
-  chatShowLowGroup: async (v) => { await SetChatShowLowGroup(v); setChatShowLowGroup(v) },
   chatNotifyPriorityOnly: async (v) => { await SetChatNotifyPriorityOnly(v) },
   alwaysLoadImages: async (v) => { await SetAlwaysLoadImages(v); setAlwaysLoadImages(v) },
 }

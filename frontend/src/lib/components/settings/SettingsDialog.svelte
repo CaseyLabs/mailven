@@ -5,7 +5,7 @@
   import * as Tabs from '$lib/components/ui/tabs'
   import { Button } from '$lib/components/ui/button'
   // @ts-ignore - wailsjs path
-  import { GetReadReceiptResponsePolicy, GetMarkAsReadDelay, GetMessageListDensity, GetThemeMode, GetShowTitleBar, GetRunBackground, GetStartHidden, GetAutostart, GetLanguage, GetComposerMode, GetMailtoMode, GetComposerFormat, GetNativeTitleBar, GetAlwaysLoadImages, GetDarkMailContent, GetDarkComposerBody, GetShowMessagePreview, GetSpellcheckEnabled, GetSpellcheckLanguages, GetChatSendKey, GetChatReadingWidth, GetChatDisplayStyle, GetChatRichStyle, GetChatShowAvatars, GetChatHoverActions, GetChatMessageAvatars, GetChatReadingFont, GetChatIncludeQuote, GetChatAutoAdvance, GetChatNotifyPriorityOnly, GetChatShowLowGroup, GetChatCombineSenders, QuitApp } from '../../../../wailsjs/go/app/App.js'
+  import { GetReadReceiptResponsePolicy, GetMarkAsReadDelay, GetMessageListDensity, GetThemeMode, GetShowTitleBar, GetRunBackground, GetStartHidden, GetAutostart, GetLanguage, GetComposerMode, GetMailtoMode, GetComposerFormat, GetNativeTitleBar, GetAlwaysLoadImages, GetDarkMailContent, GetDarkComposerBody, GetShowMessagePreview, GetSpellcheckEnabled, GetSpellcheckLanguages, GetChatSendKey, GetChatReadingWidth, GetChatDisplayStyle, GetChatRichStyle, GetChatShowAvatars, GetChatHoverActions, GetChatMessageAvatars, GetChatReadingFont, GetChatIncludeQuote, GetChatAutoAdvance, GetChatNotifyPriorityOnly, GetChatCombineSenders, QuitApp } from '../../../../wailsjs/go/app/App.js'
   import { addToast, errorDetails } from '$lib/stores/toast'
   import { setStartupNativeTitleBar, getStartupNativeTitleBar } from '$lib/stores/settings.svelte'
   import { filterSupportedDicts } from '$lib/spellcheck/locales'
@@ -71,7 +71,6 @@
     chatIncludeQuote: true,
     chatAutoAdvance: 'next',
     chatNotifyPriorityOnly: true,
-    chatShowLowGroup: true,
     chatCombineSenders: true,
   })
   let showRestartDialog = $state(false)
@@ -139,7 +138,7 @@
   async function loadSettings() {
     loading = true
     try {
-      const [policy, delayMs, density, theme, titleBar, runBg, startHid, autoSt, lang, comp, mail, compFmt, nativeTB, alwaysImages, darkMail, darkComposer, messagePreview, scEnabled, scLangs, sendKey, includeQuote, autoAdvance, notifyPriority, showLow, combineSenders, readingWidth, displayStyle, richStyle, showAvatars, hoverActions, messageAvatars, readingFont] = await Promise.all([
+      const [policy, delayMs, density, theme, titleBar, runBg, startHid, autoSt, lang, comp, mail, compFmt, nativeTB, alwaysImages, darkMail, darkComposer, messagePreview, scEnabled, scLangs, sendKey, includeQuote, autoAdvance, notifyPriority, combineSenders, readingWidth, displayStyle, richStyle, showAvatars, hoverActions, messageAvatars, readingFont] = await Promise.all([
         GetReadReceiptResponsePolicy(),
         GetMarkAsReadDelay(),
         GetMessageListDensity(),
@@ -163,7 +162,6 @@
         GetChatIncludeQuote(),
         GetChatAutoAdvance(),
         GetChatNotifyPriorityOnly(),
-        GetChatShowLowGroup(),
         GetChatCombineSenders(),
         GetChatReadingWidth(),
         GetChatDisplayStyle(),
@@ -207,7 +205,6 @@
         chatIncludeQuote: includeQuote ?? true,
         chatAutoAdvance: autoAdvance || 'next',
         chatNotifyPriorityOnly: notifyPriority ?? true,
-        chatShowLowGroup: showLow ?? true,
         chatCombineSenders: combineSenders ?? true,
       })
       // The title bar the window started with is fixed for this app run (UX8):

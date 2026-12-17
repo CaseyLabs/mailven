@@ -554,10 +554,6 @@ export function GetChatShowAvatars() {
   return window['go']['app']['App']['GetChatShowAvatars']();
 }
 
-export function GetChatShowLowGroup() {
-  return window['go']['app']['App']['GetChatShowLowGroup']();
-}
-
 export function GetChatSubmissionReview(arg1) {
   return window['go']['app']['App']['GetChatSubmissionReview'](arg1);
 }
@@ -1424,10 +1420,6 @@ export function SetChatSendKey(arg1) {
 
 export function SetChatShowAvatars(arg1) {
   return window['go']['app']['App']['SetChatShowAvatars'](arg1);
-}
-
-export function SetChatShowLowGroup(arg1) {
-  return window['go']['app']['App']['SetChatShowLowGroup'](arg1);
 }
 
 export function SetComposerFormat(arg1) {

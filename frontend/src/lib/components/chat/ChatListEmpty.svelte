@@ -32,7 +32,7 @@
     if (chatList.isSearch) return $_('chat.noResults', { values: { query: chatList.query.trim() } })
     const byFilter: Record<ChatFilter, string> = {
       all: $_('chat.noChats'),
-      unread: $_('chat.noUnread'),
+      primary: $_('chat.noPrimary'),
       low: $_('chat.noLow'),
       snoozed: $_('chat.noSnoozed'),
     }

@@ -28,6 +28,7 @@ Mailven is an independent email client derived from [Aerion](https://github.com/
 **Chat-first revision**
 
 - Message blocks by default: every message left-aligned under the sender's name and time, without a bubble. Settings → Chat → Message style → Bubbles shows other people's messages on the left in a neutral bubble and yours on the right in a warm tint, grouped when one person writes several in a row, with the time under each group
+- Chat list tabs All, Primary and Low priority: All mixes newsletters and bulk mail in with your other chats, Primary leaves them out, and Low priority shows only them, with Archive all and Mark all read. A Snoozed tab appears while you have snoozed chats. The Unread tab, the collapsed Low priority group under All and its setting are gone
 - Chat events in the stream: people added or removed and topic changes show as centred lines, and days as small pills
 - Search in conversation (`Ctrl+Shift+F`): highlights matches in the open chat with a match count, next/previous and Escape to close
 - Long messages fold to about six lines with "Read full message · N min" and open in place in the reading font

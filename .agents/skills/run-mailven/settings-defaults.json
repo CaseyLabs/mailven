@@ -16,7 +16,6 @@
   "GetChatRichStyle": "reader",
   "GetChatSendKey": "ctrl-enter",
   "GetChatShowAvatars": true,
-  "GetChatShowLowGroup": true,
   "GetComposerFormat": "rich",
   "GetComposerMode": "inline",
   "GetDarkComposerBody": true,

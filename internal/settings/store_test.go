@@ -716,23 +716,6 @@ func TestSetGetChatAutoAdvance(t *testing.T) {
 	}
 }
 
-func TestSetGetChatShowLowGroup(t *testing.T) {
-	store := NewStore(openTestDB(t))
-
-	got, err := store.GetChatShowLowGroup()
-	if err != nil || !got {
-		t.Fatalf("default: got %v, %v; want true", got, err)
-	}
-	for _, want := range []bool{false, true} {
-		if err := store.SetChatShowLowGroup(want); err != nil {
-			t.Fatal(err)
-		}
-		if got, err := store.GetChatShowLowGroup(); err != nil || got != want {
-			t.Errorf("got %v, %v; want %v", got, err, want)
-		}
-	}
-}
-
 func TestSetGetChatReadingWidth(t *testing.T) {
 	tests := []struct {
 		name    string

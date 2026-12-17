@@ -53,7 +53,6 @@ const (
 	KeyChatIncludeQuote           = "chat_include_quote"        // quote the replied-to message below chat replies (defaults on)
 	KeyChatNotifyPriorityOnly     = "chat_notify_priority_only" // skip new-mail notifications for low-priority mail (defaults on)
 	KeyChatAutoAdvance            = "chat_auto_advance"         // "next" or "previous": which chat opens after Done, Snooze, delete, or move
-	KeyChatShowLowGroup           = "chat_show_low_group"       // show the Low priority group under the All filter (defaults on)
 	KeySMIMEOnlineRevocation      = "smime_online_revocation"   // opt-in online certificate revocation checking
 	KeyChatDisplayStyle           = "chat_display_style"        // "flat" (default) or "bubbles": how chat messages render
 	KeyChatRichStyle              = "chat_rich_style"           // "reader" or "card": how newsletters and other rich mail render in chat
@@ -1142,17 +1141,6 @@ func (s *Store) SetChatAutoAdvance(direction string) error {
 		return fmt.Errorf("invalid chat auto-advance direction: %s", direction)
 	}
 	return s.Set(KeyChatAutoAdvance, direction)
-}
-
-// GetChatShowLowGroup returns whether the All filter shows the Low priority
-// group. Defaults to true.
-func (s *Store) GetChatShowLowGroup() (bool, error) {
-	return s.getBoolDefaultTrue(KeyChatShowLowGroup)
-}
-
-// SetChatShowLowGroup sets whether the All filter shows the Low priority group.
-func (s *Store) SetChatShowLowGroup(show bool) error {
-	return s.Set(KeyChatShowLowGroup, strconv.FormatBool(show))
 }
 
 // getBoolDefaultTrue reads a boolean setting that is on unless set to "false".

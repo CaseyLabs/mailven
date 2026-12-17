@@ -36,11 +36,11 @@ type UIState struct {
 	// SidebarWidth/ListWidth above. Missing entry -> pane default.
 	PaneWidths map[string]int `json:"paneWidths,omitempty"`
 
-	// Chat list group expand/collapse: "pinned", "chats" or "low" -> expanded.
-	// Missing entry -> the group's default (Low collapsed, the rest expanded).
+	// Chat list group expand/collapse: "pinned" or "chats" -> expanded.
+	// Missing entry -> expanded. Older builds also stored "low", now unused.
 	ChatGroupsExpanded map[string]bool `json:"chatGroupsExpanded,omitempty"`
 
 	// Chat list groups trimmed to their first few rows ("Show fewer"):
-	// "pinned", "chats" or "low" -> true. Missing entry -> every row shows.
+	// "pinned" or "chats" -> true. Missing entry -> every row shows.
 	ChatGroupsShowFewer map[string]bool `json:"chatGroupsShowFewer,omitempty"`
 }

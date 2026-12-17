@@ -9,11 +9,12 @@ import { EventsOn } from '../../../wailsjs/runtime/runtime'
 import { accountStore } from './accounts.svelte'
 import { isDialogGuardActive } from './dialogGuard'
 
-export type ChatFilter = 'all' | 'unread' | 'low' | 'snoozed'
+// Primary is every chat that isn't low priority (backend section "priority").
+export type ChatFilter = 'all' | 'primary' | 'low' | 'snoozed'
 
-// Search results carry no pin/snooze/low state, so only these filters apply.
+// Search results carry no snooze or low priority state, so only All applies.
 export function searchSupports(filter: ChatFilter): boolean {
-  return filter === 'all' || filter === 'unread'
+  return filter === 'all'
 }
 
 export interface ChatPerson {
@@ -161,11 +162,10 @@ class ChatListStore {
   query = $state('')
   items = $state<ChatItem[]>([])
   total = $state(0)
-  lowCount = $state(0)
+  // Snoozed chats in scope; the Snoozed tab shows only while there are any.
+  snoozedCount = $state(0)
   loading = $state(false)
   error = $state<string | null>(null)
-  // Settings → Chat: when off, All loads only priority chats (no Low group).
-  showLowGroup = $state(true)
 
   // Bumped on every reload; responses from older requests are dropped.
   private generation = 0
@@ -188,12 +188,12 @@ class ChatListStore {
 
   // GetChats section for the current filter.
   private get section(): string {
-    return this.filter === 'all' && !this.showLowGroup ? 'priority' : this.filter
+    return this.filter === 'primary' ? 'priority' : this.filter
   }
 
-  // lowGroupChats loads every chat of the collapsed Low priority group (low,
-  // not pinned) in the current scope, for its bulk actions.
-  async lowGroupChats(): Promise<ChatItem[]> {
+  // lowChats loads every unpinned low priority chat in the current scope,
+  // for the Low priority filter's bulk actions.
+  async lowChats(): Promise<ChatItem[]> {
     const accountId = this.accountId || ''
     const folderId = this.folderId || ''
     const count = await GetChatCount(this.scopeId, 'low')
@@ -213,14 +213,6 @@ class ChatListStore {
   setFilter(filter: ChatFilter) {
     if (filter === this.filter) return
     this.filter = filter
-    this.clear()
-    void this.reload()
-  }
-
-  setShowLowGroup(show: boolean) {
-    if (show === this.showLowGroup) return
-    this.showLowGroup = show
-    if (this.filter !== 'all') return
     this.clear()
     void this.reload()
   }
@@ -251,10 +243,9 @@ class ChatListStore {
     const folderId = this.folderId || ''
     if (this.isSearch) {
       const q = this.query.trim()
-      const mode = this.effectiveFilter === 'unread' ? 'unread' : ''
       const [results, total] = await Promise.all(this.isUnified
-        ? [SearchChatsUnifiedInbox(q, offset, limit, mode), GetSearchCountUnifiedInbox(q, mode)] as const
-        : [SearchChats(folderId, q, offset, limit, mode), GetSearchCount(accountId, folderId, q, mode)] as const)
+        ? [SearchChatsUnifiedInbox(q, offset, limit, ''), GetSearchCountUnifiedInbox(q, '')] as const
+        : [SearchChats(folderId, q, offset, limit, ''), GetSearchCount(accountId, folderId, q, '')] as const)
       return { items: (results || []).map((r) => toItem(r, accountId, folderId)), total }
     }
     const [chats, total] = await Promise.all([GetChats(this.scopeId, this.section, offset, limit), GetChatCount(this.scopeId, this.section)])
@@ -270,16 +261,17 @@ class ChatListStore {
     this.loading = true
     this.error = null
     try {
-      const wantLow = this.section === 'all' && !this.isSearch
-      const [page, lowCount] = await Promise.all([
+      const [page, snoozedCount] = await Promise.all([
         this.fetchPage(0, limit),
-        wantLow ? GetChatCount(this.scopeId, 'low') : Promise.resolve(0),
+        this.section === 'snoozed' || this.isSearch ? Promise.resolve(-1) : GetChatCount(this.scopeId, 'snoozed'),
       ])
       if (gen !== this.generation) return
       this.items = mergeRows([], page.items)
       this.total = page.total
       this.fetched = this.consumed(0, limit, page)
-      this.lowCount = lowCount
+      // The snoozed section's own total is its count; search leaves it as is.
+      if (snoozedCount >= 0) this.snoozedCount = snoozedCount
+      else if (this.section === 'snoozed') this.snoozedCount = page.total
     } catch (err) {
       if (gen !== this.generation) return
       console.error('Failed to load chats:', err)
@@ -298,7 +290,9 @@ class ChatListStore {
       const page = await this.fetchPage(offset, PAGE_SIZE)
       if (gen !== this.generation) return
       this.items = mergeRows(this.items, page.items)
-      this.total = page.total
+      // An empty page ends the list even if the count ran ahead of the rows
+      // (they can change between the two queries); otherwise paging never stops.
+      this.total = !this.isSearch && page.items.length === 0 ? offset : page.total
       this.fetched = this.consumed(offset, PAGE_SIZE, page)
     } catch (err) {
       if (gen !== this.generation) return

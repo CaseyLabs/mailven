@@ -27,8 +27,8 @@ export interface UIState {
   // Kit pane widths keyed '<rail id>.<pane>' ('contacts.sidebar', ...). Mail
   // uses sidebarWidth/listWidth. Missing entry -> pane default.
   paneWidths: Record<string, number>
-  // Chat list groups ('pinned', 'chats', 'low') -> expanded. Missing entry ->
-  // the group's default (see isChatGroupExpanded).
+  // Chat list groups ('pinned', 'chats') -> expanded. Missing entry ->
+  // expanded (see isChatGroupExpanded).
   chatGroupsExpanded: Record<string, boolean>
   // Chat list groups trimmed to their first few rows ("Show fewer") -> true.
   // Missing entry -> every row shows.
@@ -281,12 +281,11 @@ export function toggleSidebarCollapsed(view: string = activeExtensionState): voi
   setSidebarCollapsed(view, !isSidebarCollapsed(view))
 }
 
-// Chat list group expand/collapse helpers. Missing entry -> expanded, except
-// the Low priority group, which starts collapsed.
-export type ChatGroup = 'pinned' | 'chats' | 'low'
+// Chat list group expand/collapse helpers. Missing entry -> expanded.
+export type ChatGroup = 'pinned' | 'chats'
 
 export function isChatGroupExpanded(group: ChatGroup): boolean {
-  return chatGroupsExpandedState[group] ?? group !== 'low'
+  return chatGroupsExpandedState[group] ?? true
 }
 
 export function toggleChatGroupExpanded(group: ChatGroup): void {

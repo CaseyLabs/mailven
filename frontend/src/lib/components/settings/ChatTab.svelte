@@ -205,7 +205,7 @@
   <div class="border-t border-border"></div>
 
   <!-- Expert options: hover buttons, combining senders and the Low priority group (UX-CTRL-5) -->
-  <SettingsAdvanced ids={['hover-actions', 'combine-senders', 'show-low-group']}>
+  <SettingsAdvanced ids={['hover-actions', 'combine-senders']}>
     <div class="flex items-center justify-between gap-4" data-setting="hover-actions">
       <div>
         <Label for="chat-hover-actions">{$_('settingsChat.hoverActions')}</Label>
@@ -220,14 +220,6 @@
         <p class="text-xs text-muted-foreground">{$_('settingsChat.combineSendersDescription')}</p>
       </div>
       <Switch id="chat-combine-senders" checked={values.chatCombineSenders} onCheckedChange={(v) => set('chatCombineSenders', v)} />
-    </div>
-
-    <div class="flex items-center justify-between gap-4" data-setting="show-low-group">
-      <div>
-        <Label for="chat-show-low-group">{$_('settingsChat.showLowGroup')}</Label>
-        <p class="text-xs text-muted-foreground">{$_('settingsChat.showLowGroupDescription')}</p>
-      </div>
-      <Switch id="chat-show-low-group" checked={values.chatShowLowGroup} onCheckedChange={(v) => set('chatShowLowGroup', v)} />
     </div>
   </SettingsAdvanced>
 </div>

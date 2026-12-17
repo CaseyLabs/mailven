@@ -12,7 +12,7 @@ Open settings with **Settings** at the top of the sidebar (the Accounts column i
 
 Type in **Search settings** at the top of the dialog. Mailven looks through setting names, their descriptions and other words people use for them, so "IMAP" finds **Receiving mail** and "tray" finds **Keep running in the background**. Press **Down Arrow** to move into the results and **Enter** to open one. Mailven opens the right tab, opens its **Advanced** section if needed, and marks the setting. Press **Escape** to clear the search.
 
-Each tab keeps the common choices in view. Less common ones are under **Advanced**: window and startup options on General, email links and read receipts on Composer, and hover buttons, combining senders and the Low priority group on Chat. Where a group has choices you can undo, **Reset to default** puts that group back to how a new install starts. It is dimmed when nothing in the group has changed.
+Each tab keeps the common choices in view. Less common ones are under **Advanced**: window and startup options on General, email links and read receipts on Composer, and hover buttons and combining senders on Chat. Where a group has choices you can undo, **Reset to default** puts that group back to how a new install starts. It is dimmed when nothing in the group has changed.
 
 ## General Tab
 ---
@@ -173,10 +173,6 @@ Which chat opens when the current one leaves the list (dragging a chat onto a si
 ### Combine messages from each sender (under Advanced)
 
 On by default. All the threads a sender starts show as one chat; threads started from your own addresses stay separate. When off, threads show separately unless you combined that sender. Choices made from a chat's menu (**Combine messages from this sender** or **Show as separate threads**) apply whichever way this is set. When a thread joins a sender's chat (after an upgrade or turning this on), its pin, snooze and unsent chat reply move to that chat; when a sender's chat goes back to separate threads (turning this off or splitting one sender), the chat's pin, snooze and reply link move to the newest inbox thread that sender started (or are dropped if there is none), and the draft stays in Drafts. A pin, snooze or reply link already on that thread is kept.
-
-### Show a Low priority group (under Advanced)
-
-On by default. The All filter lists newsletters and bulk mail in a Low priority group, collapsed until you expand it. When off, they appear only under the Low priority filter, and a pinned low-priority chat appears only under Low priority too.
 
 ### Only notify for priority mail
 

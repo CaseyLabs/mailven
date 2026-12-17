@@ -299,8 +299,6 @@ export function GetChatSenderEvidence(arg1:app.ChatReply):Promise<app.SenderEvid
 
 export function GetChatShowAvatars():Promise<boolean>;
 
-export function GetChatShowLowGroup():Promise<boolean>;
-
 export function GetChatSubmissionReview(arg1:app.ChatReply):Promise<submission.Attempt>;
 
 export function GetChats(arg1:string,arg2:string,arg3:number,arg4:number):Promise<Array<message.Chat>>;
@@ -734,8 +732,6 @@ export function SetChatRichStyle(arg1:string):Promise<void>;
 export function SetChatSendKey(arg1:string):Promise<void>;
 
 export function SetChatShowAvatars(arg1:boolean):Promise<void>;
-
-export function SetChatShowLowGroup(arg1:boolean):Promise<void>;
 
 export function SetComposerFormat(arg1:string):Promise<void>;
 

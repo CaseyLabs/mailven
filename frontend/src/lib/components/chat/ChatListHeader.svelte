@@ -19,6 +19,8 @@
     isUnified: boolean
     folderId: string | null
     filter: ChatFilter
+    // Snoozed chats in scope; the Snoozed filter shows only when there are any.
+    snoozedCount: number
     isSearch: boolean
     query: string
     syncBusy: boolean
@@ -32,7 +34,7 @@
   }
 
   let {
-    scopeLabel, isUnified, folderId, filter, isSearch, query, syncBusy,
+    scopeLabel, isUnified, folderId, filter, snoozedCount, isSearch, query, syncBusy,
     onUnifiedSelect, onInboxSelect, onBrowseFolders, onFilter, onQuery, onSync, onCompose,
   }: Props = $props()
 
@@ -60,11 +62,12 @@
       .filter((x): x is { account: typeof x.account; inbox: folder.Folder } => !!x.inbox)
   )
 
+  // Snoozed shows only while the scope has snoozed chats, or while it's open.
   const filters: { value: ChatFilter; label: string }[] = $derived([
     { value: 'all', label: $_('chat.filterAll') },
-    { value: 'unread', label: $_('chat.filterUnread') },
+    { value: 'primary', label: $_('chat.filterPrimary') },
     { value: 'low', label: $_('chat.filterLow') },
-    { value: 'snoozed', label: $_('chat.filterSnoozed') },
+    ...(snoozedCount > 0 || filter === 'snoozed' ? [{ value: 'snoozed' as const, label: $_('chat.filterSnoozed') }] : []),
   ])
 
   // Bumped on hover so the relative "Last synced" time is fresh when the tooltip shows.

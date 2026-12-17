@@ -61,7 +61,7 @@ describe('settings search', () => {
     const en = JSON.parse(fs.readFileSync(path.join(__dirname, '../../frontend/src/lib/i18n/locales/en.json'), 'utf8'))
     const src = fs.readFileSync(path.join(__dirname, '../../frontend/src/lib/components/settings/settingsIndex.ts'), 'utf8')
     const ids = [...src.matchAll(/\b[gct]\('([a-z-]+)'|\{ id: '([a-z-]+)'/g)].map((m) => m[1] || m[2])
-    assert.ok(ids.length > 40)
+    assert.ok(ids.length >= 40)
     for (const id of ids) assert.ok(en.settingsSearch.synonyms[id], `no synonyms for ${id}`)
   })
 })

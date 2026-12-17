@@ -743,13 +743,3 @@ func (a *App) GetChatAutoAdvance() (string, error) {
 func (a *App) SetChatAutoAdvance(direction string) error {
 	return a.settingsStore.SetChatAutoAdvance(direction)
 }
-
-// GetChatShowLowGroup returns whether the chat list's All filter shows the Low priority group
-func (a *App) GetChatShowLowGroup() (bool, error) {
-	return a.settingsStore.GetChatShowLowGroup()
-}
-
-// SetChatShowLowGroup sets whether the chat list's All filter shows the Low priority group
-func (a *App) SetChatShowLowGroup(show bool) error {
-	return a.settingsStore.SetChatShowLowGroup(show)
-}

@@ -24,7 +24,6 @@ export const settingDefaults: Partial<SettingValues> = {
   chatIncludeQuote: true,
   chatAutoAdvance: 'next',
   chatCombineSenders: true,
-  chatShowLowGroup: true,
   chatNotifyPriorityOnly: true,
 }
 

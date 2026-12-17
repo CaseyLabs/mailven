@@ -1,4 +1,4 @@
-// Inbox management through the chat list: the row context menu, the toast's Undo and the Low priority group.
+// Inbox management through the chat list: the row context menu, the toast's Undo and the filter tabs.
 // Writes resolve only for the bindings each test allows; assertions read the recorded binding calls.
 const { describe, it } = require('node:test')
 const assert = require('node:assert/strict')
@@ -11,6 +11,22 @@ async function menu(page, rowText, item) {
   await row(page, rowText).click({ button: 'right' })
   await page.getByRole('menuitem', { name: item, exact: true }).click()
 }
+
+const tab = (page, name) => page.getByRole('group', { name: 'Chat filters' }).getByRole('button', { name, exact: true })
+
+// Serves the priority section (the Primary filter) from the fake's All list; with snoozed, Omar's chat is snoozed.
+const sections = (snoozed = false) => `
+{
+  const A = window.go.app.App
+  const getChats = A.GetChats
+  const getCount = A.GetChatCount
+  const primary = async (scope) => (await getChats(scope, 'all', 0, 1000)).filter((c) => !c.isLowPriority)
+  const snoozedChats = async (scope) => ${snoozed} ? (await getChats(scope, 'all', 0, 1000)).filter((c) => c.threadKey === 't-omar') : []
+  const lists = { priority: primary, snoozed: snoozedChats }
+  A.GetChats = async (scope, section, off, lim) => lists[section] ? (await lists[section](scope)).slice(off, off + lim) : getChats(scope, section, off, lim)
+  A.GetChatCount = async (scope, section) => lists[section] ? (await lists[section](scope)).length : getCount(scope, section)
+}
+`
 
 const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true }).first().click()
 
@@ -70,20 +86,42 @@ describe('inbox triage', () => {
     assert.deepEqual(await argsOf(page, 'MarkAsRead'), [[['t-jamie-m']]], 'an unread chat offers Mark as Read')
   }))
 
-  it('automatic Low priority group', ui.run({}, async (page) => {
-    const header = page.getByRole('button', { name: 'Low priority (2)' })
-    await header.waitFor()
-    assert.equal(await header.getAttribute('aria-expanded'), 'false', 'the fixture starts with the Low group collapsed')
-    assert.equal(await row(page, 'Trail Magazine').count(), 0, 'Low priority chats stay out of the main list')
-    await header.click()
+  it('All mixes in Low priority; Primary and Low priority split them', ui.run({ beforeMount: sections() }, async (page) => {
     await row(page, 'Trail Magazine').waitFor()
-    await row(page, 'Corner Grocer').waitFor()
-    assert.equal(await row(page, 'Omar Haddad').count(), 1, 'Priority chats remain listed once')
+    const names = await page.getByRole('group', { name: 'Chat filters' }).getByRole('button').allInnerTexts()
+    assert.deepEqual(names.map((n) => n.trim()), ['All', 'Primary', 'Low priority'], 'no Snoozed tab without snoozed chats')
+    assert.equal(await tab(page, 'All').getAttribute('aria-pressed'), 'true', 'All is the default filter')
+    assert.equal(await row(page, 'Corner Grocer').count(), 1, 'Low priority chats are listed under All')
+    assert.equal(await page.getByRole('button', { name: /^Low priority \(/ }).count(), 0, 'with no collapsed Low priority group')
+    assert.equal(await row(page, 'Omar Haddad').count(), 1, 'Priority chats are listed once')
+
+    await tab(page, 'Primary').click()
+    await row(page, 'Omar Haddad').waitFor()
+    assert.equal(await row(page, 'Trail Magazine').count(), 0, 'Primary leaves Low priority chats out')
+
+    await tab(page, 'Low priority').click()
+    await row(page, 'Trail Magazine').waitFor()
+    await page.getByText('Low priority (2)').waitFor()
+    assert.equal(await row(page, 'Omar Haddad').count(), 0, 'Low priority lists only low priority chats')
+    assert.equal(await page.getByRole('button', { name: 'Archive all low priority' }).count(), 1, 'with its bulk actions')
+  }))
+
+  it('the Snoozed tab shows only while there are snoozed chats', ui.run({ beforeMount: sections(true) }, async (page) => {
+    await tab(page, 'Snoozed').click()
+    await row(page, 'Omar Haddad').waitFor()
+    assert.equal(await row(page, 'Trail Magazine').count(), 0, 'Snoozed lists only snoozed chats')
+    assert.equal(await tab(page, 'Snoozed').getAttribute('aria-pressed'), 'true')
+  }))
+
+  it('a count that runs ahead of the rows ends paging instead of looping', ui.run({
+    beforeMount: `{ const A = window.go.app.App; const count = A.GetChatCount; A.GetChatCount = async (s, sec) => sec === 'snoozed' ? 1 : count(s, sec) }`,
+  }, async (page) => {
+    await tab(page, 'Snoozed').click()
+    await page.getByText('No snoozed chats').waitFor()
   }))
 
   it('manual sender priority override, with undo', ui.run({ allow: ['SetSenderCategory'] }, async (page) => {
     await menu(page, 'Omar Haddad', 'Move sender to Low priority')
-    await page.getByRole('button', { name: 'Low priority (2)' }).click()
     await menu(page, 'Trail Magazine', 'Move sender to Priority')
     await undo(page)
     assert.deepEqual(await argsOf(page, 'SetSenderCategory', 3), [
