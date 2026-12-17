@@ -2,6 +2,12 @@ name: CI
 
 on:
   pull_request:
+  # Also test main itself: direct pushes (admin bypass) and combined auto-merged
+  # updates are otherwise never tested together.
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
   lint:
