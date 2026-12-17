@@ -15,7 +15,7 @@ Resolved entries below are compact references retained for live links; Git histo
 - [SYNC — Mail synchronization and action reliability](#sync): [SY10](#sy10)
 - [GOAUTH — Google OAuth client setup](#goauth): no unresolved issue recorded
 - [CHAT — Chat composer sender review](#chat): no unresolved issue recorded
-- [MAINT — Maintenance and documentation](#maint): [D2](#d2), [MA12](#ma12), [MA13](#ma13), [MA14](#ma14), [MA15](#ma15)
+- [MAINT — Maintenance and documentation](#maint): [D2](#d2), [MA12](#ma12), [MA13](#ma13), [MA14](#ma14), [MA16](#ma16)
 - [AI — AI development workflows](#ai): [AI6](#ai6)
 - [WAILS — Desktop framework migration assessment](#wails): [WA1](#wa1)
 - [DS — Reading-first redesign](#ds): no unresolved issue recorded
@@ -581,15 +581,15 @@ Project: [MAINT](PLAN.md#maint).
 - **Evidence / impact:** `tools/project_markdown.py` `slugify` drops punctuation and then collapses runs of whitespace into one hyphen, and `anchors()` registers only that slug (plus explicit `<a id>` anchors). For a heading such as `Assumptions / test environment`, GitHub renders `#assumptions--test-environment`, but the checker registers only `#assumptions-test-environment`: it rejects the correct link and accepts a broken one (headings with ` + `, ` & ` or ` / ` work today only through explicit anchors). A link of the collapsed form passed `tools/check-doc-links.py` yet was broken on GitHub (fixed in `docs/wails-v3/ASSESSMENT.md` with an explicit anchor). Also, run without arguments the checker covers only uncommitted changes, so on a clean tree it checks 0 paths; a baseline doc recorded that as a pass.
 - **Resolution criteria:** `slugify` matches GitHub (each space becomes a hyphen, no collapsing), so the checker accepts only slugs GitHub renders (or explicit `<a id>` anchors), a regression test covers a heading with ` / ` and ` + `, any existing links it then reports are fixed, and the no-argument behaviour is either documented in CONTRIBUTING or prints a hint when it checks 0 paths.
 
-<a id="ma15"></a>
+<a id="ma16"></a>
 
-### MA15 — Echo 4.16.0 has four open security advisories
+### MA16 — minimatch 10.2.6 has an `escape()` advisory with no 10.x fix
 
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / unassigned; seen 2026-11-26 in GitHub Dependabot alerts 1–4.
-- **Severity / proposed priority / status:** low for release builds (advisories rated 1 critical, 3 high) / P2 / open.
-- **Problem:** `go.mod` has `github.com/labstack/echo/v4` v4.16.0 (indirect, through Wails). Advisories: GHSA-cxf3-9h37-7rr8 (critical, rejected WebSocket upgrades can bypass route-level access controls), GHSA-9969-6676-49h5 (high, WebSocket proxy retains connections), GHSA-h7wr-284f-5qvc (high, unbounded gzip expansion in `Decompress`), GHSA-f48p-c9v4-h7xv (high, unbounded `BodyDump` capture). All are fixed in 4.16.1.
-- **Impact / evidence:** `go list -deps` on 2026-11-26 includes Echo with the `dev` tag (Wails dev server) and not with `webkit2_41,mailven_creds,desktop,production,linux`. Exposure therefore appears limited to development builds. Other platforms' release builds and whether the dev server reaches the affected features were not checked.
-- **Resolution criteria:** Echo is at 4.16.1 or later, repository checks pass and the four alerts close.
+- **Owner / milestone:** [MAINT](PLAN.md#maint) / unassigned; seen 2026-12-16 in GitHub Dependabot alert 7.
+- **Severity / proposed priority / status:** low (advisory rated moderate) / P3 / open.
+- **Problem:** GHSA-c859-jr93-m5j4: `minimatch.escape()` output can match more or less than the literal input in >= 7.4.0, <= 11.0.7, fixed only in 11.0.8. `frontend/package-lock.json` has minimatch 10.2.6, a development dependency of ESLint, `@eslint/config-array` and `@typescript-eslint/typescript-estree`, which all require `^10`. No 10.x release has the fix, so it cannot be upgraded without an `overrides` entry that forces a major version under ESLint.
+- **Impact / evidence:** not reachable. A 2026-12-16 search of `frontend/node_modules` found no caller of `escape()` outside minimatch itself, and Mailven's own code, tests and tools do not import minimatch. It runs only in lint, never in the app.
+- **Resolution criteria:** ESLint and typescript-eslint accept a fixed minimatch (11.0.8+ or a 10.x backport) and the lockfile moves to it, or the owner dismisses alert 7 on GitHub as "vulnerable code is not actually used".
 
 <a id="tf1"></a>
 
@@ -821,5 +821,4 @@ Project: [UX](PLAN.md#ux).
 
 Track environment/tooling symptoms, workaround and count here; on a second occurrence or a costly first occurrence, promote the solution into applicable guidance and remove the tally.
 
-- **Full UI suite timeouts under load** (count 1, 2026-10-21): one full `node tests/ui/run.mjs` run failed `chat-reading` "Save applies the reading font…" and `chat-row` "standard rows are 56 px…" after ~22 s each; both files and a second full run passed (263/263). Workaround: rerun the failing files; if it recurs, look at harness timeouts or worker count.
 - **`chat-anchor` day-label flake** (count 1, 2026-11-18): a full UI run failed "the day label clears the sticky heading after the jump (Accounts collapsed)" with `Cannot read properties of null (reading 'previousElementSibling')`; the file passed alone. Workaround: rerun the file; if it recurs, wait for the day label before reading its sibling.
