@@ -29,6 +29,10 @@ updates:
     ignore:
       - dependency-name: "bits-ui"
         versions: [">2.19.5"]
+      # typescript-eslint and svelte-check do not support TypeScript 7.0; the
+      # path is TS 7.1 via typescript-eslint's tsgo backend (ISSUES.md MA18).
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
     cooldown:
       default-days: 7
     commit-message:

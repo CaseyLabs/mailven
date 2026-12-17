@@ -592,6 +592,15 @@ Project: [MAINT](PLAN.md#maint).
 - **Mitigation:** `frontend/package.json` pins `bits-ui` to `2.19.5`, and `.github/dependabot.yml` ignores newer bits-ui versions.
 - **Resolution criteria:** label the `Select` triggers so they keep an accessible name on current bits-ui (or bits-ui restores it), `make test-ui` passes on the newer version, and the pin and Dependabot ignore are removed.
 
+<a id="ma18"></a>
+
+### MA18 — TypeScript 7 is blocked by typescript-eslint and svelte-check
+
+- **Owner / milestone:** [MAINT](PLAN.md#maint) / unassigned; found 2026-12-17 when Dependabot PR #9 (TypeScript 6.0.3 → 7.0.2) failed `npm ci` with ERESOLVE.
+- **Severity / proposed priority / status:** low / P3 / open (Dependabot ignores TypeScript >= 7).
+- **Problem:** TypeScript 7.0 (the Go-native compiler) has no JavaScript compiler API. typescript-eslint 8.76.0 requires `typescript >=4.8.4 <6.1.0`; its experimental tsgo backend needs TypeScript 7.1 as the optional `@typescript/native` peer beside TypeScript 6 (upstream tracking: typescript-eslint#10940). svelte-check 4.8.1 accepts TypeScript `^7.1.0` but not 7.0. Wails is not involved: `vite build` does not run `tsc`.
+- **Resolution criteria:** once TypeScript 7.1 is stable, keep TypeScript 6 as `typescript`, add `@typescript/native` (7.1) with typescript-eslint's tsgo backend and svelte-check 4.8+, confirm `npm run check`, `npm run lint` and `make test-ui` pass (including the generated `frontend/wailsjs` bindings), then remove the Dependabot ignore.
+
 <a id="tf1"></a>
 
 ### TF1 — TestSyncerSubscriptionsPerInstance flakes on TempDir cleanup
