@@ -45,7 +45,7 @@
     "@iconify-json/lucide": "^1.2.165",
     "@iconify-json/mdi": "^1.2.3",
     "@iconify-json/simple-icons": "^1.2.106",
-    "@iconify/json": "^2.2.567",
+    "@iconify/json": "^2.2.568",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/postcss": "^4.3.5",
