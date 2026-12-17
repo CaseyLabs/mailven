@@ -6,21 +6,17 @@ The 2026-10-08 audit used “unverified” for reported findings not confirmed a
 
 All Microsoft work, including Microsoft 365 and regular/personal Outlook.com, is deferred indefinitely by owner decision on 2026-10-14, until the owner explicitly chooses otherwise. PD2, DAV1–DAV3 and remaining MA4 work are retained unresolved for future development; Microsoft-specific MA1 work is also deferred. Explicit reopening is required before further investigation, implementation or live checks. Existing severity and rollout gates remain in force.
 
-Resolved entries below are compact references retained for live links; Git history holds their original reports.
+Resolved entries are one-line anchors under [Resolved issues](#resolved-issues), kept for live links; Git history holds their original reports.
 
 ## Index
 
 - [SEND — Sending, privacy and compatibility](#send): [MA1](#ma1), [PD2](#pd2), [DAV1](#dav1), [DAV2](#dav2), [DAV3](#dav3), [SD1](#sd1), [SD2](#sd2)
 - [API — Provider API activation and migration](#api): [MA4](#ma4)
 - [SYNC — Mail synchronization and action reliability](#sync): [SY10](#sy10)
-- [GOAUTH — Google OAuth client setup](#goauth): no unresolved issue recorded
-- [CHAT — Chat composer sender review](#chat): no unresolved issue recorded
-- [MAINT — Maintenance and documentation](#maint): [D2](#d2), [MA12](#ma12), [MA13](#ma13), [MA14](#ma14), [MA17](#ma17)
+- [MAINT — Maintenance and documentation](#maint): [D2](#d2), [MA12](#ma12), [MA13](#ma13), [MA14](#ma14), [MA17](#ma17), [MA18](#ma18)
 - [AI — AI development workflows](#ai): [AI6](#ai6)
 - [WAILS — Desktop framework migration assessment](#wails): [WA1](#wa1)
-- [DS — Reading-first redesign](#ds): no unresolved issue recorded
-- [CF — Chat-first revision](#cf): no unresolved issue recorded
-- [UX — Plain-language settings and messages](#ux): [UX1](#ux1), [UX2](#ux2), [UX3](#ux3), [UX4](#ux4), [UX5](#ux5), [UX6](#ux6), [UX7](#ux7)
+- [UX — Plain-language settings and messages](#ux): [UX3](#ux3), [UX4](#ux4), [UX5](#ux5), [UX6](#ux6), [UX9](#ux9), [UX10](#ux10), [UX11](#ux11), [UX12](#ux12), [UX13](#ux13)
 
 <a id="send"></a>
 
@@ -39,14 +35,6 @@ Project: [SEND](PLAN.md#send).
 - **Evidence / impact / reproduction:** original recorded finding below; product behavior was not rechecked in this task. Use its named symbol and fixtures when selecting work.
 
 - **MA1 medium** `internal/gmailapi/send.go`, `internal/graphapi/send.go`: API clients add a `Bcc:` header for hidden envelope recipients because both providers read recipients from headers. Provider stripping of that header from delivered copies is undocumented and unverified; a Bcc recipient could be exposed. F4e implemented route activation, but the required separately authorized live Bcc check remains an unsatisfied rollout gate; activation does not establish privacy. Message size limit (25 MiB) is also a local, undocumented ceiling. 2026-10-15 static review ([evidence](docs/validation/send-2.md)): Gmail documents only that recipients are read from To/Cc/Bcc headers; no provider document covers stripping or an API size limit; live cases are specified and unrun. 2026-10-15 live cases 1–4 (Gmail, plus-aliases of the sender): case 3 passed (no `Bcc:` header when the hidden address is also in Cc); cases 1–2 are inconclusive because only the Sent copy exists, which keeps `Bcc:` as expected. Separate-recipient evidence and size case 5 remain unrun. The guard measures `req.Raw` before the added `Bcc:` header and base64url JSON encoding, so a message at the ceiling sends a larger request (34,952,544 JSON bytes with no Bcc); Gmail Help describes Bcc privacy as product behavior, and the discovery document's 35 MiB `mediaUpload.maxSize` covers the upload path Mailven does not use (branch review 2026-10-14).
-
-<a id="pd10"></a>
-
-### PD10 — Gmail API skips exact-final-MIME validation
-
-- **Owner / milestone:** [SEND](PLAN.md#send); found during [SEND-2](PLAN.md#send-2); fixed 2026-10-16 as an independent fix.
-- **Severity / proposed priority / status:** unspecified (static follow-up) / P2 / resolved (2026-10-16).
-- **Resolution:** `gmailapi.Preflight` now runs `smtp.ValidateMessage(raw, true)`, the check SMTP applies, after the size check, so a message with a bad header, overlong line, control byte or stray Bcc is rejected before any HTTP request (`TestPreflightRejectsInvalidFinalMIMEWithoutSubmission`). `submission.WithBcc` folds the added Bcc header at address boundaries (900-byte lines), so a long hidden list keeps every recipient and no physical line passes 998 bytes (`TestSendFoldsLongHiddenBccWithoutDroppingRecipients`). The Graph route is unchanged apart from the folded Bcc (Microsoft work stays deferred). Live behavior is unrun.
 
 <a id="pd2"></a>
 
@@ -92,14 +80,6 @@ Project: [SEND](PLAN.md#send).
 - **Impact / uncertainty:** Local folder state can remain unconverged during this tested workflow. Neither a Mailven pool leak nor a DavMail deadlock is established. A duplicated read-only verification probe was stopped; earlier timeout evidence predates that duplicate. After Mailven restart, manual-only polling and serialized refresh, the cache still showed the seed in both synthetic folders; a fresh server inventory showed one in the root and none in the destination. Gateway restart restored connectivity but did not remove the stale local copy. Clean reproduction and cause isolation are still needed.
 - **Dependencies / closure criteria:** Identify the failing layer using bounded pool/gateway evidence and reproduce a serialized synthetic move in both directions, with no temporary UID left behind, no pool timeout and convergence within the configured observation window. Resolve only after a proved fix or supported configuration; do not weaken concurrency checks to hide the symptom.
 
-<a id="cd2"></a>
-
-### CD2 — Autosave encryption failure policy
-
-- **Owner / milestone:** [SEND](PLAN.md#send) / [SEND-1](PLAN.md#send-1).
-- **Severity / proposed priority / status:** medium / P1 / resolved.
-- **Resolution / evidence:** SEND-1 verified 2026-10-14. Ordinary autosave rejects requested S/MIME/PGP encryption failures before persistence or new sync; bodies and attachments never fall back to plaintext. Missing/unusable-key fixtures cover both composers and failed create/update, with prior rows unchanged. Plaintext and successful encrypted round trips and recovery regressions pass; independent acceptance passed. [Validation and limits](docs/validation/send-1.md). No real drafts or live providers were touched.
-
 <a id="sd1"></a>
 
 ### SD1 — Some parent Message-IDs pass the reply filter but block the send
@@ -140,117 +120,11 @@ Project: [API](PLAN.md#api).
 
 - **MA4 low** `app/api_route.go` `ActivateMailAPIRoute`: shared (delegated) mailbox routes cannot be activated because the Graph shared-mailbox address is not stored and `apiRemote` rejects shared routes. Found in F4e-3; needs shared-mailbox identity storage before a later milestone. F5a left it open: storing the address is not cheap (route schema, Graph delegate flow, read/write clients); shared routes stay unmigratable with that reason.
 
-<a id="ma7"></a>
-
-### MA7 — Interrupted activation leaves the route active
-
-- **Owner / milestone:** [API](PLAN.md#api) / [API-7](PLAN.md#api-7); found during [SEND-2](PLAN.md#send-2).
-- **Severity / proposed priority / status:** medium / P2 / resolved.
-- **Resolution:** fixed in [API-7](PLAN.md#api-7) on 2026-10-15: startup returns an interrupted activation to IMAP (`activating` mark, migration 65, `recoverInterruptedAPIActivations`); [MAIL_APIS](docs/MAIL_APIS.md) documents it. Pinned by `TestRecoverInterruptedAPIActivationReturnsToIMAP` and `TestAPIActivationOutcomeClearsMark`; live quit-during-activation check unrun. [Evidence](docs/validation/api-7.md).
-
-<a id="ma8"></a>
-
-### MA8 — Account settings cannot be saved on an API route
-
-- **Owner / milestone:** [API](PLAN.md#api) / [API-7](PLAN.md#api-7); found during [SEND-2](PLAN.md#send-2).
-- **Severity / proposed priority / status:** medium / P2 / resolved.
-- **Resolution:** fixed in [API-7](PLAN.md#api-7) on 2026-10-15: mappings are checked against the hidden IMAP rows (`folder.Store.ListHidden`, `App.mappingFolders`). Pinned by `TestUpdateAccountOnActiveAPIRouteKeepsIMAPMappings`, which fails without the fix; live Edit Account check unrun. [Evidence](docs/validation/api-7.md).
-
-<a id="f5b-1"></a>
-
-### F5b-1 — Full migration snapshot restoration
-
-- **Owner / milestone:** [API](PLAN.md#api) / [API-2](PLAN.md#api-2) (design); [API-3](PLAN.md#api-3) (implementation).
-- **Severity / proposed priority / status:** low / P2 / resolved.
-- **Resolution / evidence:** API-3 verified 2026-10-14. An explicit, acknowledged whole-database restore from the pre-migration snapshot, applied offline at next start with a never-overwritten pre-restore backup and undo. Preflight proves hash, integrity, forward migration and credential key on a copy. Crash fixtures at every phase boundary keep the live database whole and resume. Post-restore rules hold API actions as `unknown` (never replayed), deactivate the route, clear search and report sign-in and orphaned-credential follow-ups. The consent UI states that provider-side changes are not undone. Go fixtures, full Go suite and full UI suite (Accounts expanded and collapsed) pass. [Evidence and limits](docs/validation/api-3.md).
-- **Preserved limits:** No native-window or real-account restore was run; Windows replace semantics and Flatpak paths are unverified. Live restore stays separately gated.
-
-<a id="f5b-3"></a>
-
-### F5b-3 — Rollback sync progress and scheduler coverage
-
-- **Owner / milestone:** [API](PLAN.md#api) / [API-5](PLAN.md#api-5).
-- **Severity / proposed priority / status:** low / P2 / resolved.
-- **Resolution / evidence:** API-5 verified 2026-10-14. A narrow scheduler seam proves one request after restoring the IMAP route/rows, return before reconciliation completes, and no new request on failed/absent-scheduler/already-inactive paths. The report's `syncRequested` flag and UI describe invocation only, not start/completion/success; false directs users to manual Sync. Focused Go checks and full UI suite pass, including Accounts expanded/collapsed. [Evidence and limits](docs/validation/api-5.md).
-- **Preserved limits:** Async sync can fail or be skipped by the scheduler; rollback does not restore a snapshot or replay provider actions. No live provider/migration check was performed.
-
 <a id="sync"></a>
 
 ## SYNC — Mail synchronization and action reliability
 
 Project: [SYNC](PLAN.md#sync).
-
-<a id="r2"></a>
-
-### R2 — Sent-copy reconciliation cost
-
-- **Owner / milestone:** [SYNC](PLAN.md#sync) / [SYNC-4](PLAN.md#sync-4).
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** SYNC-4 verified 2026-10-14. `saveSentCopies` calls `Store.ReconcileAttempt`, which scopes the observation UPDATE and the copy query to the new attempt; `ReconcileCopies` keeps the whole-account view. Scoped fixture passes. [Validation and limits](docs/validation/sync-4.md).
-
-<a id="sy2"></a>
-
-### SY2 — Oversized Graph message blocks cursor
-
-- **Owner / milestone:** [SYNC](PLAN.md#sync) / [SYNC-3](PLAN.md#sync-3).
-- **Severity / proposed priority / status:** low / P2 / resolved.
-- **Resolution / evidence:** SYNC-3 verified 2026-10-14. A Graph message over the download cap is kept as a header-only row, logged and counted in `GraphResult.Oversize`; the folder cursor advances. Fixture passes. [Validation and limits](docs/validation/sync-3.md).
-
-<a id="sy3"></a>
-
-### SY3 — Graph delta reconciliation cost
-
-- **Owner / milestone:** [SYNC](PLAN.md#sync) / [SYNC-4](PLAN.md#sync-4).
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** SYNC-4 verified 2026-10-14. `deltaRun` collects listed IDs only for a reconcile and diffs them with the sorted-slice `localOnly` instead of a map; the per-ID verification GETs stay, since they protect moved messages, and are bounded by the missed IDs. [Validation and limits](docs/validation/sync-4.md).
-
-<a id="sy4"></a>
-
-### SY4 — Gmail reconciliation memory
-
-- **Owner / milestone:** [SYNC](PLAN.md#sync) / [SYNC-4](PLAN.md#sync-4).
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** SYNC-4 verified 2026-10-14. The duplicate ID map is replaced by `localOnly` (sort and binary search). Synthetic 1M-ID benchmark: 56.6 MB/op to about 0.7 MB/op extra, 162 ms to 75 ms. The enumerated ID slice remains, because nothing commits before enumeration completes. [Validation and limits](docs/validation/sync-4.md).
-
-<a id="sy5"></a>
-
-### SY5 — Gmail reset requests and 5xx classification
-
-- **Owner / milestone:** [SYNC](PLAN.md#sync) / [SYNC-4](PLAN.md#sync-4).
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** SYNC-4 verified 2026-10-14. Recorded as policy and pinned by tests: a reset costs one `minimal` GET per known message and no raw GET for unchanged ones; a 5xx shares the throttle path with at most `apiRetryLimit` retries and raises no authorization failure. [Validation and limits](docs/validation/sync-4.md).
-
-<a id="sy6"></a>
-
-### SY6 — Missing Date uses ingest time
-
-- **Owner / milestone:** [SYNC](PLAN.md#sync) / [SYNC-3](PLAN.md#sync-3).
-- **Severity / proposed priority / status:** low / P2 / resolved.
-- **Resolution / evidence:** SYNC-3 verified 2026-10-14. `parseAPIRaw` uses the provider receive time (Gmail `internalDate`, Graph `receivedDateTime`) for `Date` and `ReceivedAt` when the header is missing. Fixtures pass. [Validation and limits](docs/validation/sync-3.md).
-
-<a id="sy7"></a>
-
-### SY7 — Gmail activation exceeds the quota and ignores the sync period
-
-- **Owner / milestone:** [SYNC](PLAN.md#sync) / found during [SEND-2](PLAN.md#send-2).
-- **Severity / proposed priority / status:** medium / P1 / resolved.
-- **Resolution:** verified live 2026-10-15: with a 30-day period the same account's reconcile completed (1,649 messages, none older than 31 days) with no quota failure. It finished in the resumed background sync rather than one activation call (see [MA7](#ma7)). [Evidence](docs/validation/send-2.md).
-
-<a id="sy8"></a>
-
-### SY8 — Oversized Gmail message blocks reconcile
-
-- **Owner / milestone:** [SYNC](PLAN.md#sync) / found during [SEND-2](PLAN.md#send-2).
-- **Severity / proposed priority / status:** medium / P1 / resolved.
-- **Resolution:** verified live 2026-10-15: the reconcile completed with the large message stored as one header-only row. [Evidence](docs/validation/send-2.md).
-
-<a id="sy9"></a>
-
-### SY9 — Removing an account hangs on a busy IMAP connection
-
-- **Owner / milestone:** [SYNC](PLAN.md#sync) / [API-7](PLAN.md#api-7) (API project); found during [SEND-2](PLAN.md#send-2).
-- **Severity / proposed priority / status:** medium / P2 / resolved.
-- **Resolution:** fixed in [API-7](PLAN.md#api-7) on 2026-10-15: `ForceClose` gives LOGOUT at most 500 ms, then closes the socket, which fails the stuck command. Pinned by `TestForceCloseDoesNotWaitForStuckCommand`, which hangs without the fix; live removal during a sync unrun. [Evidence](docs/validation/api-7.md).
 
 <a id="sy10"></a>
 
@@ -261,144 +135,11 @@ Project: [SYNC](PLAN.md#sync).
 - **Evidence:** the chat search reads only the local store, which holds the sync window. Accounts on the Gmail API route ([SYNC-5](PLAN.md#sync-5)) and IMAP accounts ([SYNC-7](PLAN.md#sync-7)) have "Search the whole mailbox" and "Load older mail", which store and pin older mail ([MAIL_APIS](docs/MAIL_APIS.md)). Graph has no server search and its sync deletes what falls outside the window, so Graph accounts have nothing to offer yet (deferred with the Microsoft work).
 - **Resolution criteria:** Graph accounts offer the same search and Load older beyond the window.
 
-<a id="r3"></a>
-
-### R3 — API move re-key failure
-
-- **Owner / milestone:** [SYNC](PLAN.md#sync) / [SYNC-1](PLAN.md#sync-1).
-- **Severity / proposed priority / status:** medium / P1 / resolved.
-- **Resolution / evidence:** SYNC-1 verified 2026-10-14. A failed local re-key after a provider move keeps the action open and retries only the re-key; queued actions stay behind it and cannot use the stale ID. Fault-injection test passes. [Validation and limits](docs/validation/sync-1.md).
-
-<a id="r4"></a>
-
-### R4 — Partial batch move UI refresh
-
-- **Owner / milestone:** [SYNC](PLAN.md#sync) / [SYNC-2](PLAN.md#sync-2).
-- **Severity / proposed priority / status:** low / P2 / resolved.
-- **Resolution / evidence:** SYNC-2 verified 2026-10-14. `apiMoveLocal` emits `messages:moved` and refreshes counts for rows moved before the failure, then returns the error. Fixture passes. [Validation and limits](docs/validation/sync-2.md).
-
-<a id="goauth"></a>
-
-## GOAUTH — Google OAuth client setup
-
-Project: [GOAUTH](PLAN.md#goauth).
-
-<a id="go4"></a>
-
-### GO4 — Add Account does not show which Google client signs in
-
-- **Owner / milestone:** [GOAUTH](PLAN.md#goauth) / independent fix (2026-10-18); found in the 2026-10-16 Gmail setup walkthrough.
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** below **Sign in with Google**, `GoogleClientNote` reads `GetOAuthCredsChoices('google-mail', '')` and says "Signs in with Mailven’s Google client." or "Signs in with your imported Google client (ID ending …abcd).", reloading after an inline import. Checklist ticks live in `GoogleSetupGuide`'s module state, so they survive closing the dialog for the app session (not a restart). The Username field was not unused: IMAP/SMTP XOAUTH2 authenticates as the account username, so a stray value could break sign-in. A new account on built-in OAuth now hides the field and saves the email as the username; password, custom OAuth and edit forms keep it. Regression tests: the GO4 case in `tests/ui/google-add-account.test.cjs` (fails without the fix) and the username case in `tests/ui/logic.test.cjs`; full `make test-ui` 144 passed; the brand check allows the two `aerion-shipped` uses. Native window and a real Google sign-in are unrun.
-
-<a id="go3"></a>
-
-### GO3 — Setup checklist buttons submit the Add Account form
-
-- **Owner / milestone:** [GOAUTH](PLAN.md#goauth) / independent fix; found in the 2026-10-16 Gmail setup walkthrough.
-- **Severity / proposed priority / status:** medium / P1 / resolved.
-- **Resolution / evidence:** the shared `Button` has no default `type`, so inside the Add Account `<form>` the checklist's buttons were submit buttons: **Setup checklist** showed "Display name is required", and once the form was valid any checklist button could add the account. The guide and **Import JSON…** buttons are now `type="button"`; the checklist also offers **Import JSON…** inline on the sign-in form and names the Test users and **Manually add scopes** steps. Release builds bundle no Google client, so the Gmail form used to show only App Password with no route to the checklist; it now shows the checklist there and offers **Sign in with Google** once a client is imported. With no accounts, the chat list says so and offers **Add Account** instead of "Inbox zero". Regression test: `tests/ui/google-add-account.test.cjs`, which fails without the fix.
-
-<a id="go1"></a>
-
-### GO1 — A disabled Google API is reported as an authorization problem
-
-- **Owner / milestone:** [GOAUTH](PLAN.md#goauth) / [GOAUTH-1](PLAN.md#goauth-1), [GOAUTH-2](PLAN.md#goauth-2); found during [SEND-2](PLAN.md#send-2).
-- **Severity / proposed priority / status:** medium / P2 / resolved.
-- **Resolution / evidence:** [GOAUTH-1 evidence](docs/validation/goauth-1.md): a 403 `SERVICE_DISABLED` is parsed into a typed error for the Gmail, People and Calendar clients, naming the API and project with an Enable URL that Mailven builds itself; other 403s keep their handling. Local fixtures only; GOAUTH-2 added the per-API health check and an Enable API button ([evidence](docs/validation/goauth-2.md)).
-
-<a id="go2"></a>
-
-### GO2 — Docs say the Gmail API is needed only for the API route
-
-- **Owner / milestone:** [GOAUTH](PLAN.md#goauth) / [GOAUTH-1](PLAN.md#goauth-1).
-- **Severity / proposed priority / status:** low / P2 / resolved.
-- **Resolution / evidence:** [GOAUTH-1 evidence](docs/validation/goauth-1.md): PROVIDERS.md, gmail.md and the custom-credentials guide state that every Google OAuth account needs the Gmail API enabled, because sender review reads the send-as list.
-
-<a id="chat"></a>
-
-## CHAT — Chat composer sender review
-
-Project: [CHAT](PLAN.md#chat).
-
-<a id="ch1"></a>
-
-### CH1 — Pending bubble reads "Sending…" during chat sender review
-
-- **Owner / milestone:** [CHAT](PLAN.md#chat) / found during [CHAT-1](PLAN.md#chat-1); fixed as an independent fix, no milestone.
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** fixed 2026-10-16. A pending reply starts as `reviewing` ("Checking sender...") and becomes `queued` only once `QueueChatReply` returns; a reviewing reply shows no undo countdown and no chat-row sending glyph. The `chat-compose` sender-review confirm test asserts the bubble reads "Checking sender..." and no "Sending" while the dialog is open (fails without the fix); `make test-ui` 108 pass. Native WebKitGTK unrun.
-
-<a id="r1"></a>
-
-### R1 — Chat sender review
-
-- **Owner / milestone:** [CHAT](PLAN.md#chat) / [CHAT-1](PLAN.md#chat-1).
-- **Severity / proposed priority / status:** medium / P2 / resolved.
-- **Resolution / evidence:** CHAT-1 verified 2026-10-14. Chat calls `GetChatSenderEvidence`, shows the review dialog and sends `senderReviewToken`; `QueueChatReply` and the send path still reject missing/stale tokens and blocked evidence. `tests/ui/chat-compose.test.cjs` covers confirm (Accounts expanded and collapsed), cancel, stale token and block. Live provider review was not exercised.
-
 <a id="maint"></a>
 
 ## MAINT — Maintenance and documentation
 
 Project: [MAINT](PLAN.md#maint).
-
-<a id="ma2"></a>
-
-### MA2 — Go formatting follow-up
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-2](PLAN.md#maint-2).
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** MAINT-2 verified 2026-10-14. `gofmt -w internal/extensions/store.go`; `gofmt -l internal app extensions` is clean. See [evidence](docs/validation/maint-2.md).
-
-<a id="ma6"></a>
-
-### MA6 — Landing evidence branch coverage
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-5](PLAN.md#maint-5) review follow-up; user authorized both fixes on 2026-10-14.
-- **Severity / proposed priority / status:** P2 (both review findings) / P2 / resolved.
-- **Resolution / evidence:** Check baselines normalize to a common ancestor; landing requires an ancestor of the landing merge base and complete feature-path coverage. Rebase still reruns checks. Both reproductions, restored-file coverage, older valid evidence and custom landing targets are covered by disposable fixtures; 35 helper tests and independent acceptance passed. See [validation](docs/validation/maint-5.md#review-follow-up-ma6).
-
-<a id="doc6"></a>
-
-### DOC6 — Provider and settings guides still deny snapshot restoration
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint); found during [SEND-2](PLAN.md#send-2), documentation fix not selected.
-- **Severity / proposed priority / status:** unspecified / P3 / resolved (2026-10-16, [MAINT-11](PLAN.md#maint-11)).
-- **Resolution:** both guides now describe the offline whole-database restore (consent, backup, undo) and link `docs/MAIL_APIS.md#snapshot-restoration`; they state route rollback does not restore the snapshot or undo provider changes.
-
-<a id="ui11"></a>
-
-### UI11 — Settings readability and clarity review
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / independent fix (2026-10-18, branch `ui-review-mail-settings`); found in a visual review of Mail and every Settings and Edit Account tab (dark and light, Accounts column expanded and collapsed, 1400 and 900 px; the Mail view had no findings).
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** tabs form a 4×2 grid and the content height follows the window (`clamp(14rem, 100vh − 22rem, 40rem)`). The delay is a named select: Never (only when I mark it myself), Immediately, or After 0.5–5 seconds. `Switch` takes no state fallback name, and every unlabeled switch passes `ariaLabel`. The Sent copy and account check copy is plain language, with icon headings, and prose uses `wrap-anywhere`. `docs/SENDING.md`, the settings guide and the `tools/*-check.cjs` scripts use the new strings. Regression tests: `tests/ui/settings-layout.test.cjs` (tab layout, height, delay choices, switch names with no `no-name` audit finding, no word splitting). The layout, switch and wrapping tests fail without their fixes. The native window was not checked.
-
-<a id="ui12"></a>
-
-### UI12 — Remaining Settings readability follow-ups
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-20](PLAN.md#maint-20) (done 2026-10-18); found in the [UI11](#ui11) review, not fixed there.
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** all five items fixed; regression tests in `tests/ui/settings-readability.test.cjs` fail without the fixes ([evidence](docs/validation/maint-20.md)). Native window and the guarded `tools/*-check.cjs` scripts unrun.
-
-<a id="ui13"></a>
-
-### UI13 — Input placeholders read almost like entered values
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-23](PLAN.md#maint-23); found in the [UI11](#ui11) review. On 2026-10-19 the owner approved a placeholder token, not dismissal.
-- **Severity / proposed priority / status:** low / P3 / resolved (2026-10-19).
-- **Resolution:** a `--fg-placeholder` token in both built-in themes (Dark `219 12% 64%`, Light `220 9% 44%`) replaces the old placeholder colours in `Input`, `SelectTrigger`, the folder picker search, kit `RichTextEditor` and `SignatureEditor`; `tools/contrast-check.mjs` requires 4.5:1 on the field and content surfaces; a UI regression compares placeholder and entered colours in both themes ([validation](docs/validation/maint-23.md)).
-- **Original details:** `Input` styles placeholders with `text-muted-foreground`, the same token as secondary text. In dark themes an empty field's example value looks close to a filled one. Dimming placeholders means a separate token in every theme, and `tools/contrast-check.mjs` requires text tiers of at least 4.5:1, so the change is a design decision rather than a local fix.
-
-<a id="ma9"></a>
-
-### MA9 — `make generate` writes the Wails runtime files as 0755
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-19](PLAN.md#maint-19); found during [UIX-8](PLAN.md#uix-8).
-- **Severity / proposed priority / status:** low / P3 / resolved 2026-10-16.
-- **Resolution:** [MAINT-19](PLAN.md#maint-19): the `generate` target runs `chmod 644 frontend/wailsjs/runtime/*` after `wails generate module`, and the CONTRIBUTING note describes all three generator paths. Evidence: [validation](docs/validation/maint-19.md).
 
 <a id="d2"></a>
 
@@ -416,143 +157,6 @@ Project: [MAINT](PLAN.md#maint).
   `>=4.8.4 <6.1.0` and `svelte-check` 4.7.6 requires `^5.0.0 || ^6.0.0`.
   Both tools are already current here; retain TypeScript ~6.0.3 until both accept 7.
   Recheck using the commands in `CONTRIBUTING.md`.
-
-<a id="tf3"></a>
-
-### TF3 — Go tests leave credentials in the developer's OS keyring
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / independent fix; found while resetting a live install on 2026-10-16.
-- **Severity / proposed priority / status:** medium / P2 / resolved (2026-10-16).
-- **Resolution:** `internal/credentials/testmode.go` calls `gokeyring.MockInit()` from `init` when `testing.Testing()` is true, so every test binary that links the credential store uses go-keyring's in-memory mock (`internal/credentials` is the only production importer of go-keyring). Removing the keyring's D-Bus latency exposed two races, fixed in the same change: `apimigrate.Store.Correlate` now runs in a `BEGIN IMMEDIATE` transaction on a dedicated connection (a deferred transaction failed at once with `SQLITE_BUSY`/`SQLITE_BUSY_SNAPSHOT` when the API action drain committed first, failing the migration back to IMAP; 5 of 40 runs of `TestMigrationRollbackRestoresIMAPAndReportsQueuedActions`), and the `queueAPIFlagAction` test helper waits for a running drain to finish so the drain cannot claim the queued action before the test inspects it. Evidence: the full `go test ./... -count=1` passes twice and leaves the `mailven` keyring service at 0 entries; `go test ./app -run '^TestMigration|^TestMailAPIRoute|^TestRecover' -count=40` passes; `-race` on `internal/credentials`, `internal/apimigrate` and 21 runs of the `app` migration and route tests pass. One earlier `-race` run failed `TestMailAPIRouteActivationPreconditions` once without a captured message; it did not reproduce.
-
-<a id="sy1"></a>
-
-### SY1 — Duplicated API reader logic
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-2](PLAN.md#maint-2).
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** MAINT-2 verified 2026-10-14. Read-client transport (401-once refresh, size cap, classification, `Retry-After`) now lives in `internal/apiread`; `gmailapi.ReadError` and `graphapi.ReadError` are aliases of `apiread.Error`. Existing provider tests pass unchanged. See [evidence](docs/validation/maint-2.md).
-
-<a id="doc4"></a>
-
-### DOC4 — All Inboxes shortcut guidance
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-1](PLAN.md#maint-1).
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** MAINT-1 verified 2026-10-14. The user guide now describes `Alt+G` as jumping to the top of the sidebar, All Inboxes when present, matching `docs/KEYBOARD_SHORTCUTS.md` and `Sidebar.svelte` `selectFirstFolder`. Docs-only; checked by source comparison and anchor/link grep.
-
-<a id="doc5"></a>
-
-### DOC5 — Broken FAQ and log links
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-1](PLAN.md#maint-1).
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** MAINT-1 verified 2026-10-14. `faq.md` Svelte URL is `https://svelte.dev`; the `troubleshooting.md` log link points to the existing "Produce debug logs" section. Docs-only; checked by source comparison and anchor/link grep.
-
-<a id="l2"></a>
-
-### L2 — Legal review flag
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-3](PLAN.md#maint-3).
-- **Severity / proposed priority / status:** unspecified (legal review flag, not a legal conclusion) / P2 / resolved.
-- **Resolution / evidence:** Owner approved the proposed revisions on 2026-10-14 and requested explicit owner liability protection. Terms preserve Apache rights, narrow indemnification to violations, and expressly protect owners and maintainers, with a mandatory-law exception. No absolute immunity or external legal sign-off is claimed; no governing-law clause was selected. See [owner disposition, retained concerns and limits](docs/validation/maint-3.md).
-
-<a id="l3"></a>
-
-### L3 — Legal review flag
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-3](PLAN.md#maint-3).
-- **Severity / proposed priority / status:** unspecified (legal review flag, not a legal conclusion) / P2 / resolved.
-- **Resolution / evidence:** Owner approved factual privacy corrections on 2026-10-14: provider/recipient communication, plaintext configuration, encrypted database fallback, contact photos, calendar features and optional external requests are disclosed. Both review markers removed under owner disposition. Historical dictionary concerns and Google-policy verification limits are retained in [evidence](docs/validation/maint-3.md); no external legal review or compliance certification is claimed.
-
-<a id="ui1"></a>
-
-### UI1 — Light-theme primary text contrast
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / found by [MAINT-4](PLAN.md#maint-4); fixed by [UIX-1](PLAN.md#uix-1).
-- **Severity / proposed priority / status:** low / P3 / resolved.
-- **Resolution / evidence:** [UIX-1 evidence](docs/validation/uix-1.md): light `--primary` darkened to 213 40% 40%, allowlist entry removed, full audit and contrast check pass. Chromium only; WebKitGTK unchecked.
-
-<a id="ui2"></a>
-
-### UI2 — Closed narrow sidebar stays in the Tab order
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-6](PLAN.md#maint-6); found by [MAINT-4](PLAN.md#maint-4).
-- **Severity / proposed priority / status:** medium / P2 / resolved.
-- **Resolution / evidence:** [MAINT-6 evidence](docs/validation/maint-6.md): Mail and kit sidebar containers are inert only while closed in narrow mode. Regression tests cover closed/open/closed/resize for Mail and Contacts. The UI2 allowlist entry is removed; the full UI suite passes 58/58. Native WebKitGTK verification remains unrun.
-
-<a id="ui3"></a>
-
-### UI3 — Chat row menu lists Archive twice
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / found by [MAINT-4](PLAN.md#maint-4); fixed by [MAINT-10](PLAN.md#maint-10).
-- **Severity / proposed priority / status:** low / P3 / resolved (2026-10-16).
-- **Resolution:** `MessageContextMenu` takes a `hideArchive` prop, and `ChatRow` sets it, so a chat row menu shows only the chat's own Archive ("Conversation archived" toast, list follow-up). The open chat's header menu and message menus keep the built-in Archive. `inbox-triage.test.cjs` `menu()` no longer uses `.first()`, so a second Archive item would make the click ambiguous and fail.
-
-<a id="ui4"></a>
-
-### UI4 — Closed responsive viewer retains focusable controls
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-8](PLAN.md#maint-8); found during [MAINT-6](PLAN.md#maint-6).
-- **Severity / proposed priority / status:** medium / P2 / resolved.
-- **Resolution / evidence:** [MAINT-8 evidence](docs/validation/maint-8.md): Mail's viewer and kit `DetailPane` are inert only while a closed responsive overlay, and closing hands the focused pane and focus to the list. `viewer-focus.test.cjs` covers Mail and Contacts at 700 and 900 px; the full UI suite passes 99/99. Native WebKitGTK verification remains unrun.
-
-<a id="ui5"></a>
-
-### UI5 — App.svelte exceeds the component size limit
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / found by the 2026-10-15 review of the UIX commit; fixed by [MAINT-12](PLAN.md#maint-12).
-- **Severity / proposed priority / status:** low / P3 / resolved (2026-10-16).
-- **Resolution:** `App.svelte` is 361 lines. Folder and conversation selection plus focus mode live in `lib/stores/mailSelection.svelte.ts`, composer state and openers in `lib/stores/appComposer.svelte.ts`, the window key handlers in `lib/keyboard/globalShortcuts.ts` and `mailKeys.ts`, bulk message actions in `lib/keyboard/bulkActions.ts`, startup and backend events in `lib/appStartup.ts`, and the shutdown cover and certificate and Flatpak dialogs in `AppOverlays.svelte`. No behavior change; the UI tests are unchanged and pass.
-
-<a id="ui6"></a>
-
-### UI6 — Other components exceed the component size limit
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / found 2026-10-15 while checking Claude Code context guidance; fixed by [MAINT-13](PLAN.md#maint-13).
-- **Severity / proposed priority / status:** low / P3 / resolved (2026-10-16).
-- **Resolution:** every tracked component is under 500 lines (largest 493); `git ls-files '*.svelte' | grep -v '^archive/' | xargs wc -l | sort -n | awk '$1>500'` prints only the total. The 15 components were split into state classes, logic modules and child components without behavior change ([checkpoint](docs/plans/maint-13.md)). Lint, check, build and the full UI suite pass. The suite does not open the account settings, signature editor, email body or calendar components, so those splits are verified by type checks and review only.
-
-<a id="ui14"></a>
-
-### UI14 — Account check summary says sign-in passed when it was skipped
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-21](PLAN.md#maint-21).
-- **Severity / proposed priority / status:** medium (misleading diagnostic) / P2 / resolved (2026-10-19).
-- **Resolution:** `outcomeOf` treats skipped checks as not checked before considering passed checks; failed and unknown retain precedence. The frontend regression combines passed transport with skipped authentication and rejects the successful sign-in summary. Existing failed and successful cases pass. Name-based area classification remains unchanged because no check names or bindings changed. [Verification](docs/validation/maint-21.md).
-
-<a id="ui15"></a>
-
-### UI15 — Account settings apply stale async responses
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-22](PLAN.md#maint-22).
-- **Severity / proposed priority / status:** low / P3 / resolved (2026-10-19).
-- **Resolution:** `SentPolicySection` `loadFolders` and `GoogleClientNote` ignore replies from superseded requests (request counters); the note's error path clears the fingerprint too. Related cleanups: `refresh()` uses `Promise.all`, and the General-tab `on…Change` callbacks are gone, leaving `bind:` as the only write path. Out-of-order UI regressions fail without the fix ([validation](docs/validation/maint-22.md)).
-
-<a id="ui16"></a>
-
-### UI16 — Composer placeholder is below 4.5:1 on white
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-24](PLAN.md#maint-24); found in the [MAINT-23](PLAN.md#maint-23) review.
-- **Severity / proposed priority / status:** low / P3 / resolved (2026-10-19).
-- **Resolution:** a composer-scoped `--composer-placeholder` in `app.css` (Light and forced-light `220 9% 44%`, Dark `219 12% 64%`) colours the editor and forced-light textarea placeholders at 4.5:1 or more on each body surface; `tests/ui/composer-placeholder.test.cjs` checks it.
-- **Original details:** the empty ProseMirror placeholder was `#adb5bd` (about 2.1:1 on white) on a body that is `bg-white` / `dark:bg-zinc-900` or the forced-light palette, not a theme surface.
-
-<a id="ma11"></a>
-
-### MA11 — Store row loops do not check `rows.Err()`
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-21](PLAN.md#maint-21); also affects [API](PLAN.md#api) migration.
-- **Severity / proposed priority / status:** medium (silent partial results) / P2 / resolved (2026-10-19).
-- **Resolution:** all 72 row loops in the twelve scoped store/correlation files check iteration errors (43 corrected sites). Simple lists follow existing direct-error-return conventions; read-before-write paths stop before subsequent writes; certificate trust fails closed and diagnostic-only inbox logging records its error. Tests inject failures before/after the first contact metadata row and after the first row in each correlation read, proving error propagation, transaction rollback, preserved metadata/message state and no partial-success correlation result. [Verification and scope](docs/validation/maint-21.md).
-
-<a id="ma10"></a>
-
-### MA10 — Chat code review cleanups
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / [MAINT-14](PLAN.md#maint-14) (shared helpers, done: `formatAddress` and `copyText`) and [MAINT-18](PLAN.md#maint-18); found 2026-10-16 by code reviews of 80107a7 and [UIX-8](PLAN.md#uix-8), verified by reading the code.
-- **Severity / proposed priority / status:** low / P3 / resolved 2026-10-16.
-- **Resolution:** [MAINT-14](PLAN.md#maint-14) added the shared `copyText` and `formatAddress`; [MAINT-18](PLAN.md#maint-18) made `chatThread.svelte.ts` use the generated `app.SMIMEViewResult`/`app.PGPViewResult` (and dropped its hand-copied `DecryptedAttachment`) and removed the duplicate `entry.kind` test in `subjectSections`. Evidence: [validation](docs/validation/maint-18.md).
 
 <a id="ma12"></a>
 
@@ -601,22 +205,6 @@ Project: [MAINT](PLAN.md#maint).
 - **Problem:** TypeScript 7.0 (the Go-native compiler) has no JavaScript compiler API. typescript-eslint 8.76.0 requires `typescript >=4.8.4 <6.1.0`; its experimental tsgo backend needs TypeScript 7.1 as the optional `@typescript/native` peer beside TypeScript 6 (upstream tracking: typescript-eslint#10940). svelte-check 4.8.1 accepts TypeScript `^7.1.0` but not 7.0. Wails is not involved: `vite build` does not run `tsc`.
 - **Resolution criteria:** once TypeScript 7.1 is stable, keep TypeScript 6 as `typescript`, add `@typescript/native` (7.1) with typescript-eslint's tsgo backend and svelte-check 4.8+, confirm `npm run check`, `npm run lint` and `make test-ui` pass (including the generated `frontend/wailsjs` bindings), then remove the Dependabot ignore.
 
-<a id="tf1"></a>
-
-### TF1 — TestSyncerSubscriptionsPerInstance flakes on TempDir cleanup
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / found during GOAUTH landing checks; fixed by [MAINT-9](PLAN.md#maint-9).
-- **Severity / proposed priority / status:** low / P3 / resolved (2026-10-16).
-- **Resolution:** `Syncer.Start` launched an untracked initial-sync goroutine that could still query the store while `t.TempDir` cleanup ran. The Syncer now tracks its background goroutines (`bg` WaitGroup, `wait()`), and the test waits after stopping. `go test ./extensions/calendar/backend -count=100` passes; assertions unchanged.
-
-<a id="tf2"></a>
-
-### TF2 — Activation-failure tests wait out the real API backoff
-
-- **Owner / milestone:** [MAINT](PLAN.md#maint) / found during [API-7](PLAN.md#api-7); fixed 2026-10-16 as an independent fix.
-- **Severity / proposed priority / status:** low / P3 / resolved (2026-10-16).
-- **Resolution:** the route state has a `sleep` test seam (`apiRoutes.sleep`) passed to the Gmail and Graph drivers; the route test fixture sets it to a no-op. The two tests plus the rest of `TestMailAPIRoute*` now run in about 11 s with the same assertions.
-
 <a id="ai"></a>
 
 ## AI — AI development workflows
@@ -649,83 +237,11 @@ The 2026-10-14 deferral until a stable Wails v3 release ended when the owner reo
 - **Evidence / impact:** [validation record](docs/validation/w3-sp1.md). On v3.1.0 desktop Linux (GTK4/WebKitGTK 6.0), `/wails/runtime` has no origin or HTTP-method check (`transport_http_notserver.go`) and accepts calls as GET query parameters (`transport_http.go` `processBody`). In a probe app, an iframe configured exactly like Mailven's email view (same `sandbox`, same CSP, images blocked or allowed) invoked a bound method through `fetch`, XHR, `<img>`, CSS `url()`, `<iframe src>` and `meta refresh`. Adding `connect-src 'none'; form-action 'none'; frame-src 'none'` stopped the script and frame vectors but not `<img>` or CSS `url()`. Mailven's sanitizer keeps relative CSS `url(...)` in inline styles and relative `table background` attributes, so script-free email markup could reach any bound method blind, with sender-chosen arguments, if Mailven ran on v3.1.0 as is. Not reproduced in Mailven itself.
 - **Resolution criteria:** a mitigation (an upstream Wails fix, a Mailven-side `/wails/runtime` guard middleware, sanitizer stripping of relative and `wails:` URLs in CSS and `background`, and/or an `img-src` without `'self'`) is designed, separately approved and implemented, and the W3-SP1 corpus re-run shows zero frame-originated `/wails/runtime` requests reaching a bound method in all CSP variants. A W3-SP1b pass lets W3-SP3 and W3-SP2 run (owner, 2026-12-17); WA1 itself closes when the mitigation is implemented in Mailven ([W3-S2](PLAN.md#w3-s2)).
 
-<a id="ds"></a>
-
-## DS — Reading-first redesign
-
-Project: [DS](PLAN.md#ds).
-
-<a id="ui17"></a>
-
-### UI17 — Chat row quick actions are nested inside the option
-
-- **Status:** resolved 2026-10-21 (branch `fix/ui-followups`). `ChatRow.svelte` wraps each row in a `role="none"` `[data-chat-item]` that holds the hover group; the opt-in quick-action group and the snooze anchor sit beside the `role="option"` instead of inside it, and the group names its row with `aria-controls`. `chat-row.test.cjs` asserts that no chat option contains a focusable control, and the hover, focus, Tab-order and masking checks still pass. No screen reader or axe run (axe is not installed).
-
-<a id="ui18"></a>
-
-### UI18 — Signatures share the quoted-text fold
-
-- **Status:** resolved 2026-10-21 (branch `fix/ui-followups`), reversing the 2026-10-20 one-fold decision at the owner's request to fix the remaining UI issues. `internal/message/chattext.go` returns the stripped `-- ` signature (with any mobile footer under it) in a new `ChatText.Signature` field instead of `Quoted`, and `ChatBubble.svelte` folds it behind its own "Show signature" toggle ahead of "Show quoted text". `chattext_test.go` covers the split; `chat-folds.test.cjs` asserts each fold opens without the other.
-
-<a id="ui19"></a>
-
-### UI19 — Source sidebar options have no listbox owner
-
-- **Status:** resolved 2026-10-21 (branch `fix/ui-followups`). `kit/SourceSidebar.svelte` now holds its items in a focusable `role="listbox"` (sections as labelled `role="group"`) whose `aria-activedescendant` names the selected `SourceItem`; the `<aside>` stays the navigation landmark and keeps the keys. `sidebar-states` asserts the ownership and that `aria-activedescendant` follows the keys; `sidebar-focus` passes. No screen reader or axe run (axe is not installed).
-
-<a id="ui20"></a>
-
-### UI20 — Fixtures and tests depend on the wall clock
-
-- **Status:** resolved 2026-10-21 (branch `fix/ui-followups`). `tests/ui/harness.cjs` installs Playwright's clock at a fixed mid-afternoon UTC start, so relative fixture dates never cross midnight; time still flows. The fonts test opts out (`clock: false`) because the fake clock empties resource timing. Full `make test-ui` passes.
-
-<a id="cf"></a>
-
-## CF — Chat-first revision
-
-Project: [CF](PLAN.md#cf).
-
-<a id="ui21"></a>
-
-### UI21 — Inbox rows rarely show the "You:" prefix
-
-- **Status:** resolved 2026-10-22 (branch `fix/cf-followups`). `ListChats` runs a third pass, `applyLatestSent` in `internal/message/chat_store.go`: for the page's thread chats it reads the threads' Sent messages by thread key and, when one is newer than the chat's messages in scope, takes its snippet and sender, so the frontend's "You:" prefix shows in Inbox after I reply. The row keeps its scope date, so order and paging are unchanged; sender chats are unchanged. `TestListChatsLatestSentReply` covers it (fails without the pass). `BenchmarkChatQueries` now seeds Sent replies: at 50k messages ListChats takes about 156 ms combined (unchanged) and 95 ms split (88 ms before).
-
-<a id="ui22"></a>
-
-### UI22 — No search within an open conversation
-
-- **Status:** resolved 2026-10-22 (branch `fix/cf-followups`). The header has a **Search in conversation** button (also `Ctrl+Shift+F`) that opens `ChatFindBar.svelte` under it; `chatFind.svelte.ts` searches the shown message text (bubbles, reader blocks, open quotes and signatures) case-insensitively, marks matches with the CSS Custom Highlight API (the current one also underlined), steps with Enter/Shift+Enter or the arrows with wrap-around, opens a folded long message holding the current match, re-runs as the stream changes, and closes on Escape (focus back on the button) or on opening another chat. Collapsed earlier messages, closed folds and original-layout (iframe) bodies are not searched. `chat-find.test.cjs` (7 tests) and the updated `chat-header` suite pass; visual check in both themes at 1400 and 700 px with Accounts expanded and collapsed. Native WebKitGTK (the Highlight API needs WebKitGTK 2.42 or later) was not run.
-
-<a id="ui23"></a>
-
-### UI23 — The quick reply cannot change the topic or add Cc/Bcc
-
-- **Status:** resolved 2026-10-22 (branch `fix/cf-followups`). `ChatReply` and `ChatDraft` carry `subject`, `cc` and `bcc`; `buildChatReplyLink` in `app/chat_reply.go` sets a changed subject (whitespace collapsed; the default "Re: …" is not a change) and adds Cc/Bcc addresses not already on the reply. Migration 66 adds `subject_set`, `cc_extra` and `bcc_extra` to `chat_drafts` so `GetChatDraft` returns only what the reply box added. The reply box's ⋯ has Change topic, Add Cc and Add Bcc; `ChatComposerExtras.svelte` shows their editors and the accent-soft chips (text edits, ✕ undoes) next to the reply-target chip. `TestChatReplyTopicAndCopies`, the updated chat-link and migration rewind tests, and `chat-compose-extras.test.cjs` (6 tests) pass; visual check in both themes at 1400 and 700 px with Accounts expanded and collapsed.
-
 <a id="ux"></a>
 
 ## UX — Plain-language settings and messages
 
 Project: [UX](PLAN.md#ux).
-
-<a id="ux1"></a>
-
-### UX1 — Settings controls don't show when changes apply
-
-- **Owner / milestone:** [UX](PLAN.md#ux) / [UX-0](PLAN.md#ux-0) recommends the fix; [UX-1](PLAN.md#ux-1) and [UX-2](PLAN.md#ux-2) apply it to Settings, [UX-4](PLAN.md#ux-4) to the account dialog. Found 2026-11-08 while planning UX; widened 2026-11-09 by the [UX-0 control audit](docs/plans/ux-0.md#control-audit).
-- **Severity / proposed priority / status:** unspecified / P3 / resolved 2026-11-18 by UX-4. **Update 2026-11-18:** all four Settings tabs now apply at once and show only Close (General in UX-1, Composer, Chat and Images in UX-2); UX-4 gave the account dialog's General and Server tabs checkboxes, and folder subscriptions now wait for Save. **Decision (owner, 2026-11-09):** instant apply for the Settings tabs; the account dialog keeps Save with checkboxes ([rationale](docs/plans/ux-0.md#save-model)).
-- **Resolution criteria:** on the General, Composer, Chat and Images tabs and the account dialog's General and Server tabs, every control's type matches when its change applies ([UX-CTRL-1](docs/UX_GUIDELINES.md#ux-ctrl)): switches apply at once, controls inside a Save/Cancel form are checkboxes, radios or selects, and nothing inside such a form applies before Save unless it says so.
-- **Evidence / impact / reproduction:** `SettingsDialog.svelte` shows Save/Cancel on the `general`, `composer`, `chat` and `images` tabs (around line 483) and writes their values in `handleSave` (line 218); Cancel discards them and reverts the theme preview (`revertLivePreview` and `handleCancel`, lines 327–337). Those tabs hold 20 fixed `<Switch>` controls plus one per spellcheck dictionary: General 11 (8 in `GeneralTab.svelte` and 3 in `GeneralBackgroundSections.svelte`: run in background, start hidden, start at login), Chat 7, Composer 1 plus one per dictionary (the loop in `ComposerTab.svelte`), and Images 1. The dictionary switches pick several items from a list, so they should be checkboxes whichever Save model is chosen (UX-CTRL-1). A switch suggests the change is already applied, so closing the dialog without Save silently loses it. The reverse also happens inside the same form: the Composer tab's default To/Cc/Bcc switches, removing a custom dictionary word and removing an image-allowlist entry apply at once, so Cancel does not undo them. The account dialog's Server tab is another Save/Cancel form with 3 switches (no outgoing server, outgoing uses the incoming sign-in, choose which folders sync); there, *Sync all folders* (`SubscribeAllFolders`) and the per-folder checkboxes subscribe on the server at once, and Cancel does not undo them. The add-account form has 2 more switches. Full table: [UX-0 control audit](docs/plans/ux-0.md#control-audit).
-
-<a id="ux2"></a>
-
-### UX2 — Six General settings change nothing
-
-- **Owner / milestone:** [UX](PLAN.md#ux) / [UX-1](PLAN.md#ux-1). Found 2026-11-09 by the UX-0 annotation pass; verified by searching every reader of each store getter.
-- **Severity / proposed priority / status:** unspecified / P3 / resolved 2026-11-15 by UX-1 (controls, strings and store entries removed; stored values stay in the backend).
-- **Resolution criteria:** each control on the General tab changes something the user can see, or is removed together with its strings (stored values may stay).
-- **Evidence / impact / reproduction:** Settings → General shows *Colored circles in message list*, *Colored circles in viewer*, *Profile pictures*, *Always show message checkbox*, *Accent unread* (switches) and *Accent style* (select). They are saved (`internal/settings/store.go:37`–`39` and neighbours), but `getShowMessageListCircles`, `getShowViewerCircles`, `getShowMessageListProfilePics`, `getAlwaysShowMessageCheckbox`, `getAccentBarUnread` and `getAccentUnreadStyle` (`frontend/src/lib/stores/settings.svelte.ts:191`–`231`) have no caller outside Settings since the chat-first redesign replaced the message list. Users change them and nothing happens. `hideMessagePreview` still works (`ChatRow.svelte:94`), but its help text names the "message list".
 
 <a id="ux3"></a>
 
@@ -763,24 +279,6 @@ Project: [UX](PLAN.md#ux).
 - **Resolution criteria:** each key the audit marks `unused?` is either removed from `en.json` or shown to be used (and the script taught to find it).
 - **Evidence / impact / reproduction:** 29 in-scope keys are quoted by no source file and built by no template literal, for example `viewer.print`, `viewer.markAsSpam`, `toast.trashEmptied`, `messageList.syncNow` and `contactSource.enableWriteAccess`; rerun `python3 docs/plans/ux-0/audit.py` and search the audit for `unused?`. They cost translators and auditors time and can mislead.
 
-<a id="ux7"></a>
-
-### UX7 — Language picker offers one choice
-
-- **Owner / milestone:** [UX](PLAN.md#ux) / [UX-1](PLAN.md#ux-1). Found 2026-11-09 by the UX-0 control audit.
-- **Severity / proposed priority / status:** unspecified / P3 / resolved 2026-11-18 by UX-4 (the diagnostic shows the one route as text). **Update 2026-11-15:** UX-1 hides the General Language select while one language ships; only the setup diagnostic's disabled *Server settings* select remains, for [UX-4](PLAN.md#ux-4).
-- **Resolution criteria:** Settings → General shows no control that has only one possible value, or explains why it is there.
-- **Evidence / impact / reproduction:** `supportedLocales` holds only English (`frontend/src/lib/i18n/index.ts:19`), so the Language select (`GeneralTab.svelte:180`) has one option. The same pattern appears in the setup diagnostic's disabled *Server settings* select (`SetupDiagnosticSection.svelte:52`).
-
-<a id="ux8"></a>
-
-### UX8 — Title bar restart prompt can ask for a restart that isn't needed
-
-- **Owner / milestone:** [UX](PLAN.md#ux) / [UX-2](PLAN.md#ux-2), which also changes `SettingsDialog.svelte`. Found 2026-11-15 in the UX-1 review; the behaviour predates UX-1.
-- **Severity / proposed priority / status:** low / P3 / resolved 2026-11-18 by UX-2 (the startup title bar is recorded once per app run in the settings store; Settings offers a restart only when the choice differs from it).
-- **Resolution criteria:** Settings offers a restart only when the chosen title bar differs from the one the running window started with.
-- **Evidence / impact / reproduction:** `SettingsDialog.svelte` sets `originalNativeTitleBar` in `loadSettings`, which runs every time the dialog opens. Choose **System title bar**, pick **Not now**, close and reopen Settings, then choose **Mailven title bar** again. Mailven asks to quit even though the window already has that title bar. Fix: record the startup value once per app run, for example in the settings store.
-
 <a id="ux9"></a>
 
 ### UX9 — PGP revocation is never checked, and the "revoked key" banner can't appear
@@ -798,7 +296,6 @@ Project: [UX](PLAN.md#ux).
 - **Severity / proposed priority / status:** low / P3 / open. **Update 2026-11-18:** UX-4 rewrote the `identity.*` failure strings (item 1's `identity` part is done); `composer.failedTo*` and the other items remain.
 - **Resolution criteria:** each failure toast and failed-state message below says what happened and what to do, with raw error text behind "Show details" (UX-COPY-8).
 - **Evidence / impact / reproduction:** (1) `identity.failedTo*`, `identity.googleCheck*`, `identity.sendAsAddFailed`, `identity.sendAsRefreshFailed`, `composer.failedTo*` and the `security.failedTo*` strings still read "Failed to X" with no next step; they are shown by `addToast` calls outside the `toast` namespace. (2) `ChatPendingBubble.svelte` shows the raw send error (`pending.error`) in the chat bubble; it is not a toast, so it needs its own "Show details" layer. (3) The update status dialog's phase labels (`phaseLabel`, for example "Fetching headers 50%") still use "headers"; `tests/ui/sync-status.test.cjs` asserts that text. (4) `OAuthCredsSlotEditor.svelte` asks for confirmation with a hard-coded English `confirm()` string.
-
 
 <a id="ux11"></a>
 
@@ -826,6 +323,71 @@ Project: [UX](PLAN.md#ux).
 - **Severity / proposed priority / status:** low / P3 / open.
 - **Resolution criteria:** the remove button in `ComposerAttachmentList.svelte` is visible whenever it has keyboard focus (add `focus-visible:opacity-100`), is at least 24×24 px (UX-A11Y-4), and a UI test covers both.
 - **Evidence / impact / reproduction:** the button has `opacity-0 group-hover:opacity-100` and no focus style, so a keyboard user tabs onto an invisible control. It is `p-0.5` around a 14 px icon, about 18 px square. Not reproduced in a browser; read from the source.
+
+## Resolved issues
+
+One line per resolved entry, kept so existing links resolve. <a id="goauth"></a><a id="chat"></a><a id="ds"></a><a id="cf"></a>Projects with no open issue: GOAUTH, CHAT, DS, CF.
+
+- <a id="pd10"></a>**PD10 — Gmail API skips exact-final-MIME validation** (SEND): resolved 2026-10-16.
+- <a id="cd2"></a>**CD2 — Autosave encryption failure policy** (SEND): resolved 2026-10-14.
+- <a id="ma7"></a>**MA7 — Interrupted activation leaves the route active** (API): resolved 2026-10-15.
+- <a id="ma8"></a>**MA8 — Account settings cannot be saved on an API route** (API): resolved 2026-10-15.
+- <a id="f5b-1"></a>**F5b-1 — Full migration snapshot restoration** (API): resolved 2026-10-14.
+- <a id="f5b-3"></a>**F5b-3 — Rollback sync progress and scheduler coverage** (API): resolved 2026-10-14.
+- <a id="r2"></a>**R2 — Sent-copy reconciliation cost** (SYNC): resolved 2026-10-14.
+- <a id="sy2"></a>**SY2 — Oversized Graph message blocks cursor** (SYNC): resolved 2026-10-14.
+- <a id="sy3"></a>**SY3 — Graph delta reconciliation cost** (SYNC): resolved 2026-10-14.
+- <a id="sy4"></a>**SY4 — Gmail reconciliation memory** (SYNC): resolved 2026-10-14.
+- <a id="sy5"></a>**SY5 — Gmail reset requests and 5xx classification** (SYNC): resolved 2026-10-14.
+- <a id="sy6"></a>**SY6 — Missing Date uses ingest time** (SYNC): resolved 2026-10-14.
+- <a id="sy7"></a>**SY7 — Gmail activation exceeds the quota and ignores the sync period** (SYNC): resolved 2026-10-15.
+- <a id="sy8"></a>**SY8 — Oversized Gmail message blocks reconcile** (SYNC): resolved 2026-10-15.
+- <a id="sy9"></a>**SY9 — Removing an account hangs on a busy IMAP connection** (SYNC): resolved 2026-10-15.
+- <a id="r3"></a>**R3 — API move re-key failure** (SYNC): resolved 2026-10-14.
+- <a id="r4"></a>**R4 — Partial batch move UI refresh** (SYNC): resolved 2026-10-14.
+- <a id="go4"></a>**GO4 — Add Account does not show which Google client signs in** (GOAUTH): resolved 2026-10-18.
+- <a id="go3"></a>**GO3 — Setup checklist buttons submit the Add Account form** (GOAUTH): resolved 2026-10-16.
+- <a id="go1"></a>**GO1 — A disabled Google API is reported as an authorization problem** (GOAUTH): resolved.
+- <a id="go2"></a>**GO2 — Docs say the Gmail API is needed only for the API route** (GOAUTH): resolved.
+- <a id="ch1"></a>**CH1 — Pending bubble reads "Sending…" during chat sender review** (CHAT): resolved 2026-10-16.
+- <a id="r1"></a>**R1 — Chat sender review** (CHAT): resolved 2026-10-14.
+- <a id="ma2"></a>**MA2 — Go formatting follow-up** (MAINT): resolved 2026-10-14.
+- <a id="ma6"></a>**MA6 — Landing evidence branch coverage** (MAINT): resolved 2026-10-14.
+- <a id="doc6"></a>**DOC6 — Provider and settings guides still deny snapshot restoration** (MAINT): resolved 2026-10-16.
+- <a id="ui11"></a>**UI11 — Settings readability and clarity review** (MAINT): resolved 2026-10-18.
+- <a id="ui12"></a>**UI12 — Remaining Settings readability follow-ups** (MAINT): resolved 2026-10-18.
+- <a id="ui13"></a>**UI13 — Input placeholders read almost like entered values** (MAINT): resolved 2026-10-19.
+- <a id="ma9"></a>**MA9 — `make generate` writes the Wails runtime files as 0755** (MAINT): resolved 2026-10-16.
+- <a id="tf3"></a>**TF3 — Go tests leave credentials in the developer's OS keyring** (MAINT): resolved 2026-10-16.
+- <a id="sy1"></a>**SY1 — Duplicated API reader logic** (MAINT): resolved 2026-10-14.
+- <a id="doc4"></a>**DOC4 — All Inboxes shortcut guidance** (MAINT): resolved 2026-10-14.
+- <a id="doc5"></a>**DOC5 — Broken FAQ and log links** (MAINT): resolved 2026-10-14.
+- <a id="l2"></a>**L2 — Legal review flag** (MAINT): resolved 2026-10-14.
+- <a id="l3"></a>**L3 — Legal review flag** (MAINT): resolved 2026-10-14.
+- <a id="ui1"></a>**UI1 — Light-theme primary text contrast** (MAINT): resolved.
+- <a id="ui2"></a>**UI2 — Closed narrow sidebar stays in the Tab order** (MAINT): resolved.
+- <a id="ui3"></a>**UI3 — Chat row menu lists Archive twice** (MAINT): resolved 2026-10-16.
+- <a id="ui4"></a>**UI4 — Closed responsive viewer retains focusable controls** (MAINT): resolved.
+- <a id="ui5"></a>**UI5 — App.svelte exceeds the component size limit** (MAINT): resolved 2026-10-16.
+- <a id="ui6"></a>**UI6 — Other components exceed the component size limit** (MAINT): resolved 2026-10-16.
+- <a id="ui14"></a>**UI14 — Account check summary says sign-in passed when it was skipped** (MAINT): resolved 2026-10-19.
+- <a id="ui15"></a>**UI15 — Account settings apply stale async responses** (MAINT): resolved 2026-10-19.
+- <a id="ui16"></a>**UI16 — Composer placeholder is below 4.5:1 on white** (MAINT): resolved 2026-10-19.
+- <a id="ma11"></a>**MA11 — Store row loops do not check `rows.Err()`** (MAINT): resolved 2026-10-19.
+- <a id="ma10"></a>**MA10 — Chat code review cleanups** (MAINT): resolved 2026-10-16.
+- <a id="tf1"></a>**TF1 — TestSyncerSubscriptionsPerInstance flakes on TempDir cleanup** (MAINT): resolved 2026-10-16.
+- <a id="tf2"></a>**TF2 — Activation-failure tests wait out the real API backoff** (MAINT): resolved 2026-10-16.
+- <a id="ui17"></a>**UI17 — Chat row quick actions are nested inside the option** (DS): resolved 2026-10-21.
+- <a id="ui18"></a>**UI18 — Signatures share the quoted-text fold** (DS): resolved 2026-10-21.
+- <a id="ui19"></a>**UI19 — Source sidebar options have no listbox owner** (DS): resolved 2026-10-21.
+- <a id="ui20"></a>**UI20 — Fixtures and tests depend on the wall clock** (DS): resolved 2026-10-21.
+- <a id="ui21"></a>**UI21 — Inbox rows rarely show the "You:" prefix** (CF): resolved 2026-10-22.
+- <a id="ui22"></a>**UI22 — No search within an open conversation** (CF): resolved 2026-10-22.
+- <a id="ui23"></a>**UI23 — The quick reply cannot change the topic or add Cc/Bcc** (CF): resolved 2026-10-22.
+- <a id="ux1"></a>**UX1 — Settings controls don't show when changes apply** (UX): resolved 2026-11-18.
+- <a id="ux2"></a>**UX2 — Six General settings change nothing** (UX): resolved 2026-11-15.
+- <a id="ux7"></a>**UX7 — Language picker offers one choice** (UX): resolved 2026-11-18.
+- <a id="ux8"></a>**UX8 — Title bar restart prompt can ask for a restart that isn't needed** (UX): resolved 2026-11-18.
 
 ## Recurring problems
 
