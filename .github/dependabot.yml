@@ -24,6 +24,11 @@ updates:
     directory: "/frontend"
     schedule:
       interval: "monthly"
+    # bits-ui newer than 2.19.5 drops the accessible name from Select triggers
+    # and breaks the settings UI tests (ISSUES.md MA17). Remove once fixed.
+    ignore:
+      - dependency-name: "bits-ui"
+        versions: [">2.19.5"]
     cooldown:
       default-days: 7
     commit-message:

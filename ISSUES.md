@@ -15,7 +15,7 @@ Resolved entries below are compact references retained for live links; Git histo
 - [SYNC — Mail synchronization and action reliability](#sync): [SY10](#sy10)
 - [GOAUTH — Google OAuth client setup](#goauth): no unresolved issue recorded
 - [CHAT — Chat composer sender review](#chat): no unresolved issue recorded
-- [MAINT — Maintenance and documentation](#maint): [D2](#d2), [MA12](#ma12), [MA13](#ma13), [MA14](#ma14), [MA16](#ma16)
+- [MAINT — Maintenance and documentation](#maint): [D2](#d2), [MA12](#ma12), [MA13](#ma13), [MA14](#ma14), [MA16](#ma16), [MA17](#ma17)
 - [AI — AI development workflows](#ai): [AI6](#ai6)
 - [WAILS — Desktop framework migration assessment](#wails): [WA1](#wa1)
 - [DS — Reading-first redesign](#ds): no unresolved issue recorded
@@ -590,6 +590,17 @@ Project: [MAINT](PLAN.md#maint).
 - **Problem:** GHSA-c859-jr93-m5j4: `minimatch.escape()` output can match more or less than the literal input in >= 7.4.0, <= 11.0.7, fixed only in 11.0.8. `frontend/package-lock.json` has minimatch 10.2.6, a development dependency of ESLint, `@eslint/config-array` and `@typescript-eslint/typescript-estree`, which all require `^10`. No 10.x release has the fix, so it cannot be upgraded without an `overrides` entry that forces a major version under ESLint.
 - **Impact / evidence:** not reachable. A 2026-12-16 search of `frontend/node_modules` found no caller of `escape()` outside minimatch itself, and Mailven's own code, tests and tools do not import minimatch. It runs only in lint, never in the app.
 - **Resolution criteria:** ESLint and typescript-eslint accept a fixed minimatch (11.0.8+ or a 10.x backport) and the lockfile moves to it, or the owner dismisses alert 7 on GitHub as "vulnerable code is not actually used".
+
+<a id="ma17"></a>
+
+### MA17 — bits-ui after 2.19.5 breaks Select trigger names in settings
+
+- **Owner / milestone:** [MAINT](PLAN.md#maint) / unassigned; found 2026-12-17 when Dependabot PR #11 auto-merged bits-ui 2.24.0 before its UI tests finished.
+- **Severity / proposed priority / status:** medium / P2 / open (mitigated: bits-ui pinned to 2.19.5).
+- **Problem:** with bits-ui 2.24.0, the settings and account dialogs' `Select` trigger buttons have no accessible name (`settings-readability`/`settings-layout` audits report "combobox has no accessible name"), and 14 UI tests that pick options by name time out.
+- **Impact / evidence:** `make test-ui` on `main` at `e76e76e` failed 14 of 337 tests in CI; `node tests/ui/run.mjs settings-layout` fails 2 of 10 locally with 2.24.0 and passes 10 of 10 with 2.19.5.
+- **Mitigation:** `frontend/package.json` pins `bits-ui` to `2.19.5`, and `.github/dependabot.yml` ignores newer bits-ui versions.
+- **Resolution criteria:** label the `Select` triggers so they keep an accessible name on current bits-ui (or bits-ui restores it), `make test-ui` passes on the newer version, and the pin and Dependabot ignore are removed.
 
 <a id="tf1"></a>
 
