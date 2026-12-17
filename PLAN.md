@@ -13,28 +13,28 @@ Priorities are recommendations assigned in this reorganization: P1 privacy/data 
 | [SYNC — Mail synchronization and action reliability](#sync) | proposed | P1 | [1](ISSUES.md#sync) | SYNC-1–4 done; SY9 resolved by API-7; SYNC-5 done (Gmail Load older, SY10 partly); SYNC-7 done (older IMAP mail, SY10 partly); SYNC-6 deferred (Graph window) |
 | [GOAUTH — Google OAuth client setup](#goauth) | done | P2 | [0](ISSUES.md#goauth) | GOAUTH-1–4 done (GO1, GO2 resolved); GOAUTH-5 done (assessment; owner kept bring-your-own); GO3 and GO4 resolved by independent fixes |
 | [CHAT — Chat composer sender review](#chat) | done | P3 | [0](ISSUES.md#chat) | CHAT-1 done (R1 resolved); CH1 resolved by an independent fix |
-| [MAINT — Maintenance and documentation](#maint) | proposed | P3 | [5](ISSUES.md#maint) | MAINT-1–24 done (UI13, UI16 resolved); D2 deferred/upstream blocked; MA13 (P1, Wails v2 security upgrade) open, needs owner approval; MA14 (P3, doc-link checker slugs differ from GitHub) open; MA16 resolved (minimatch 11.0.13 since #10) |
+| [MAINT — Maintenance and documentation](#maint) | proposed | P3 | [5](ISSUES.md#maint) | MAINT-1–24 done (UI13, UI16 resolved); D2 deferred/upstream blocked; MA13 (P1, Wails v2 advisories) open: the v2 upgrade was declined 2026-12-17, so the v3 cutover resolves it; MA14 (P3, doc-link checker slugs differ from GitHub) open; MA16 resolved (minimatch 11.0.13 since #10) |
 | [UIX — UI refresh](#uix) | done | P3 | 0 | UIX-1 (UI1 resolved) to UIX-8 done |
 | [DS — Reading-first redesign](#ds) | done | P3 | [0](ISSUES.md#ds) | DS-1–6 done (tokens and fonts; avatar tints and chat rows; reading-first thread messages, 2026-10-20; anchored composer and controls; sidebar states and Lucide icons; visual matrix and screenshots, 2026-10-21); UI17, UI18 and UI19 resolved 2026-10-21 |
 | [DSR — Reading redesign revision](#dsr) | done | P3 | 0 | DSR-1–4 done (2026-10-21) |
 | [CF — Chat-first revision](#cf) | done | P3 | [0](ISSUES.md#cf) | CF-1–5 done (2026-10-21); UI21–UI23 resolved (2026-10-22) |
-| [UX — Plain-language settings and messages](#ux) | done | P3 (UX-5 P2) | [9](ISSUES.md#ux) | UX-0 done 2026-11-09; UX-1 done 2026-11-15; UX-5 done 2026-11-16; UX-2 done 2026-11-18; UX-3 done 2026-11-18; UX-4 done 2026-11-18; UX-6 done 2026-11-18 (decision only); UX-7 done 2026-11-18; UX-8 done 2026-11-18 |
+| [UX — Plain-language settings and messages](#ux) | proposed | P3 (UX-5, UX-9 P2) | [9](ISSUES.md#ux) | UX-9 proposed 2026-12-17 (UX9, PGP revocation); UX-0 done 2026-11-09; UX-1 done 2026-11-15; UX-5 done 2026-11-16; UX-2 done 2026-11-18; UX-3 done 2026-11-18; UX-4 done 2026-11-18; UX-6 done 2026-11-18 (decision only); UX-7 done 2026-11-18; UX-8 done 2026-11-18 |
 | [AI — AI development workflows](#ai) | deferred | P3 | [1](ISSUES.md#ai) | G4 deferred; no eligible work |
-| [WAILS — Desktop framework migration assessment](#wails) | blocked | P3 | [1](ISSUES.md#wails) | W3-M0–M7 done (proposed DEFER); W3-SP1 done 2026-11-19: **fail**, mail-iframe content reaches v3.1.0 bound methods ([WA1](ISSUES.md#wa1)); W3-SP1b (WA1 mitigation spike) approved 2026-11-20, next; W3-SP3 and W3-SP2 blocked by WA1 (owner stop condition); MA13 and the rest of S0 not approved |
+| [WAILS — Wails v3 migration](#wails) | proposed | P3 | [1](ISSUES.md#wails) | Owner chose to migrate 2026-12-17 (DEFER rejected; all Wails v2 work dropped, including MA13); W3-SP1b next, then W3-SP3 and W3-SP2 if it passes; stages W3-S0–W3-S9 proposed; W3-M0–M7 done; W3-SP1 done 2026-11-19: **fail**, mail-iframe content reaches v3.1.0 bound methods ([WA1](ISSUES.md#wa1)); W3-SP1b (WA1 mitigation spike) approved 2026-11-20, next; W3-SP3 and W3-SP2 blocked by WA1 (owner stop condition); MA13 and the rest of S0 not approved |
 
-**Remaining nondeferred scope:** SEND-2 requires separately authorized live verification; the WAILS assessment is complete (proposed DEFER awaits the owner's decision; no migration milestone exists). Completed milestones are not selectable work.
+**Remaining nondeferred scope:** SEND-2 requires separately authorized live verification; the owner chose the Wails v3 migration on 2026-12-17; its stages W3-S0–W3-S9 each need owner selection and are gated on the W3 spikes. Completed milestones are not selectable work.
 
 ## Scope and preserved decisions
 
 Provider F1–F5 is complete for its local scope; completion does not establish live provider compatibility. Retain full Gmail API and delegated Microsoft Graph direction, future shared-mailbox support and explicit opt-in migration. Shared API activation remains unsupported. Existing accounts retain configured routes until explicitly migrated; there is no automatic route switch or fallback. Ordinary route rollback changes route only; the separate offline whole-database snapshot restore is implemented ([API-3](#api-3)) and does not undo remote actions.
 
-No live provider access, test emails, credentials changes, mailbox migration, provider registrations, tenant/DNS changes, dependency upgrades or personal CLI configuration changes are authorized by this roadmap. Live checks need accounts, From identities, controlled recipients and cases specified separately; see [live limits](docs/MAIL_APIS.md#live-verification-limits) and [P2 parity scenarios](docs/validation/provider-transport-recommendations.md). Wails research additionally prohibits application/dependency/packaging changes, real data, releases and unapproved prototypes or installs under its existing brief. G4 and D2 remain deferred. All further Microsoft 365 and regular/personal Outlook.com work—including native OAuth, IMAP/SMTP, Graph, shared mailboxes, DavMail, live validation and migration—is deferred indefinitely until explicitly reopened by the owner. This also applies to Microsoft-specific work inside mixed-provider milestones; unrelated provider work retains its existing status and gates.
+No live provider access, test emails, credentials changes, mailbox migration, provider registrations, tenant/DNS changes, dependency upgrades or personal CLI configuration changes are authorized by this roadmap. Live checks need accounts, From identities, controlled recipients and cases specified separately; see [live limits](docs/MAIL_APIS.md#live-verification-limits) and [P2 parity scenarios](docs/validation/provider-transport-recommendations.md). Wails spikes additionally prohibit application/dependency/packaging changes, real data, releases and unapproved prototypes or installs under their brief; a selected migration stage (W3-S0 onward) may change only what its own scope names, on `feat/wails-v3`. G4 and D2 remain deferred. All further Microsoft 365 and regular/personal Outlook.com work—including native OAuth, IMAP/SMTP, Graph, shared mailboxes, DavMail, live validation and migration—is deferred indefinitely until explicitly reopened by the owner. This also applies to Microsoft-specific work inside mixed-provider milestones; unrelated provider work retains its existing status and gates.
 
 ## Progress
 
 **Active:** none. [W3-SP1](#w3-sp1) is done (2026-11-19) and hit its stop condition ([WA1](ISSUES.md#wa1)); [W3-SP3](#w3-sp3) and [W3-SP2](#w3-sp2) are blocked. [W3-M7](#w3-m7) is done (2026-11-19), completing the WAILS assessment. [UX-8](#ux-8) is done (2026-11-18; [plan](docs/plans/ux-8.md)). [UX-7](#ux-7) is done (2026-11-18; [plan](docs/plans/ux-7.md)). [UX-6](#ux-6) is done (2026-11-18; decision only). [UX-4](#ux-4) is done (2026-11-18; [plan](docs/plans/ux-4.md)). [UX-0](#ux-0) is done (2026-11-09; [plan and audit](docs/plans/ux-0.md)). [CF-1](#cf-1) to [CF-5](#cf-5) are done (2026-10-21). [DSR-1](#dsr-1) to [DSR-4](#dsr-4) are done (2026-10-21). The DS project is done: [DS-6](#ds-6) completed it on 2026-10-21, and branch `feat/ds-3` (DS-3–6) lands with it; [DS-1](#ds-1) and [DS-2](#ds-2) were already on `main`.
 
-**Next recommended:** [W3-SP1b](#w3-sp1b) — owner-approved 2026-11-20 spike prototyping [WA1](ISSUES.md#wa1) mitigations and re-running the W3-SP1 corpus; W3-SP3 and W3-SP2 stay blocked until it passes and the owner unblocks them. [MA13](ISSUES.md#ma13) — P1 Wails v2.17.1+ security upgrade — still needs owner approval. [UX9](ISSUES.md#ux9) (P2) remains the best open issue to turn into a milestone; SEND-2 still needs separately authorized live verification.
+**Next recommended:** [W3-SP1b](#w3-sp1b) — owner-approved 2026-11-20 spike prototyping [WA1](ISSUES.md#wa1) mitigations and re-running the W3-SP1 corpus; if it passes, the same session continues to [W3-SP3](#w3-sp3) and then [W3-SP2](#w3-sp2) (owner, 2026-12-17). On 2026-12-17 the owner chose the Wails v3 migration and dropped all Wails v2 work, declining [MA13](ISSUES.md#ma13); stages [W3-S0](#w3-s0)–[W3-S9](#w3-s9) are proposed. [UX-9](#ux-9) (P2, PGP revocation) is proposed; SEND-2 still needs separately authorized live verification.
 
 Completed milestones below retain their IDs and evidence; detailed execution history is in Git.
 
@@ -806,7 +806,7 @@ Defaults (accepted 2026-10-21):
 ## UX — Plain-language settings and messages
 
 - **Objective / outcome:** Settings, toasts, account setup and security messages use plain words that say what each choice does for you, the controls behave the way they look, and expert detail stays reachable one step away. It follows the rules in [UX_GUIDELINES](docs/UX_GUIDELINES.md), derived from Thunderbird's 2026 desktop settings research, and cites their IDs (`UX-COPY-*`, `UX-CTRL-*`, `UX-SEC-*`, …). Work goes one tab or flow at a time: copy and control types first, then layout.
-- **Status / proposed priority:** done 2026-11-18 (all milestones; open issues remain in the register) / P3; UX-5 (security wording) P2. Proposed 2026-11-08; UX-0 done 2026-11-09.
+- **Status / proposed priority:** proposed: UX-0–UX-8 done 2026-11-18; [UX-9](#ux-9) proposed 2026-12-17 / P3; UX-5 and UX-9 (security wording) P2. Proposed 2026-11-08; UX-0 done 2026-11-09.
 - **Dependencies / blockers:** UX-0 comes first and is a prerequisite for UX-1–UX-6. UX-6's decision comes before UX-7. UX-8 comes last. No external gates.
 - **Issues:** [UX1](ISSUES.md#ux1)–[UX8](ISSUES.md#ux8).
 - **Technical references:** [UX_GUIDELINES](docs/UX_GUIDELINES.md) (rules, glossary, §10 where things live and example rewrites), [LANGUAGE](docs/LANGUAGE.md), [validation procedures](docs/VALIDATION.md), [PROVIDERS](docs/PROVIDERS.md), [UI_TOKENS](docs/UI_TOKENS.md).
@@ -902,6 +902,16 @@ Shared validation for UX-1–UX-8 (UX-TEST-1–6): Flesch–Kincaid grade ≤ 8 
 - **Acceptance:** every audited control passes or has a recorded issue; the contrast check covers any new pairs.
 - **Validation:** shared validation above and `node tools/contrast-check.mjs`.
 
+<a id="ux-9"></a>
+
+### UX-9 — PGP revocation status
+
+- **Status / proposed priority:** proposed 2026-12-17 / P2 (security wording that claims more or less than the code proves, as in UX-5). **Dependencies / gates:** owner selection; none otherwise.
+- **Scope:** find out whether the OpenPGP library already rejects signatures from revoked keys, and with what error. Then either make `internal/pgp/verifier.go` return `StatusRevokedKey` for a signature from a revoked primary key or signing subkey, so the revoked-key banner appears, or remove `StatusRevokedKey` and its banner string if revocation can't be detected reliably (UX-SEC-5). Keep the [UX-5 banner mapping](docs/plans/ux-5.md) accurate.
+- **Acceptance:** verifier tests with generated revoked test keys (primary key and subkey) give the revoked-key status, or the status and its string are removed with the reason recorded; the existing expired, unknown and invalid cases still pass; the banner mapping is updated.
+- **Validation:** `go test ./internal/pgp/...`; if UI strings change, shared validation above plus the `chat-secure` suite.
+- **Issues:** [UX9](ISSUES.md#ux9).
+
 <a id="ai"></a>
 
 ## AI — AI development workflows
@@ -924,10 +934,11 @@ Shared validation for UX-1–UX-8 (UX-TEST-1–6): Flesch–Kincaid grade ≤ 8 
 
 <a id="wails"></a>
 
-## WAILS — Desktop framework migration assessment
+## WAILS — Wails v3 migration
 
-- **Objective / outcome:** Assess Wails v3 and GTK4/WebKitGTK 6.0 feasibility and produce a decision-ready design, without migration implementation.
-- **Status / proposed priority:** blocked / P3. W3-SP1 failed its security gate on 2026-11-19 ([WA1](ISSUES.md#wa1)), so W3-SP3 and W3-SP2 are not run. W3-M0–M7 complete (2026-11-19); the proposed decision is DEFER, not owner-approved. On 2026-11-19 the owner set the DEFER path aside for now and approved only spikes SP-1, SP-3 and SP-2 from the [blueprint](docs/wails-v3/MIGRATION_BLUEPRINT.md#spikes) as W3-SP1, W3-SP3, W3-SP2; On 2026-11-20 the owner approved [W3-SP1b](#w3-sp1b), a WA1 mitigation spike. MA13 and the rest of stage S0, and every other stage and spike, still need separate authorization.
+- **Objective / outcome:** Move Mailven to Wails v3 and GTK4/WebKitGTK 6.0 through the staged [blueprint](docs/wails-v3/MIGRATION_BLUEPRINT.md). The assessment (W3-M0–M7) is done.
+- **Owner decision (2026-12-17):** migrate to Wails v3; the proposed DEFER is rejected and all Wails v2 work is dropped (no v2 upgrade, hardening, exposure check or stay-on-v2 fallback; [MA13](ISSUES.md#ma13) declined). If [W3-SP1b](#w3-sp1b) passes, [W3-SP3](#w3-sp3) and [W3-SP2](#w3-sp2) run next without another approval. Stages W3-S0–W3-S9 are proposed; each still needs owner selection.
+- **Status / proposed priority:** proposed / P3. History: W3-SP1 failed its security gate on 2026-11-19 ([WA1](ISSUES.md#wa1)), so W3-SP3 and W3-SP2 are not run. W3-M0–M7 complete (2026-11-19); the proposed decision is DEFER, not owner-approved. On 2026-11-19 the owner set the DEFER path aside for now and approved only spikes SP-1, SP-3 and SP-2 from the [blueprint](docs/wails-v3/MIGRATION_BLUEPRINT.md#spikes) as W3-SP1, W3-SP3, W3-SP2; On 2026-11-20 the owner approved [W3-SP1b](#w3-sp1b), a WA1 mitigation spike. MA13 and the rest of stage S0, and every other stage and spike, still need separate authorization.
 - **Dependencies / blockers:** the 2026-10-14 deferral waited for an official stable Wails v3 release. Gate met: verified 2026-11-19 from the official `wailsapp/wails` GitHub releases — v3.0.0 (stable, 2026-10-26) and v3.1.0 (marked Latest, not a prerelease, 2026-11-01). Each milestone still needs explicit owner selection and its prerequisites; the assessment remains analysis/design only.
 - **Issues:** [owning register section](ISSUES.md#wails); each linked milestone lists its relevant issues.
 - **Technical references:** [assessment](docs/wails-v3/ASSESSMENT.md), [blueprint and decision log](docs/wails-v3/MIGRATION_BLUEPRINT.md#decision-log), [existing assessment brief](docs/PLAN-migration.md) (original M0–M7 scope and constraints; now W3-M0–W3-M7).
@@ -1027,14 +1038,14 @@ Shared validation for UX-1–UX-8 (UX-TEST-1–6): Flesch–Kincaid grade ≤ 8 
 
 - **Status / proposed priority:** proposed, owner-approved 2026-11-20 / P3 (security gate). **Dependencies / gates:** [W3-SP1](#w3-sp1) done; same allowances and blueprint spike rules as W3-SP1 (fixtures FX-3, FX-5, FX-6 only; `wails3@v3.1.0` in an isolated `GOBIN`; network only for the Go/npm toolchain and modules; ask before any sudo or system package install; disposable worktree outside the checkout at tag `v3.1.0`; throwaway `HOME`/`XDG_*`; synthetic data; no merge, no release; G0 hashes before and after). App code on `main`, including the sanitizer, stays unchanged: mitigations are prototyped only in the spike worktree. A v2 exposure check was declined by the owner on 2026-11-20 and is not in scope.
 - **Scope / deliverable:** on the W3-SP1 probe app, prototype each [WA1](ISSUES.md#wa1) mitigation layer separately and combined: (a) a `/wails/runtime` guard middleware rejecting frame-originated or non-POST calls (e.g. `Sec-Fetch-Dest`/`Sec-Fetch-Site`, method and a main-frame-only header); (b) sanitizer-style stripping of relative and `wails:` URLs in CSS `url()` and `background` attributes, applied to the FX-3 corpus; (c) an `img-src` without `'self'`. Re-run the W3-SP1 corpus under every CSP variant, plus positive controls proving the main frame can still call bound methods.
-- **Acceptance:** yes/no per probe per mitigation configuration, with logs; a recommended minimal mitigation set that reaches zero frame-originated `/wails/runtime` requests reaching a bound method in all CSP variants, with main-frame controls passing; G0 hashes unchanged; results in `docs/validation/w3-sp1b.md`, the blueprint decision log and WA1; worktree, `GOBIN` and throwaway profiles removed. **Stop condition:** if no configuration reaches zero, record it and stop. A pass does not unblock W3-SP3 or W3-SP2 by itself; ask the owner first. Implementing a mitigation in Mailven needs separate approval.
+- **Acceptance:** yes/no per probe per mitigation configuration, with logs; a recommended minimal mitigation set that reaches zero frame-originated `/wails/runtime` requests reaching a bound method in all CSP variants, with main-frame controls passing; G0 hashes unchanged; results in `docs/validation/w3-sp1b.md`, the blueprint decision log and WA1; worktree, `GOBIN` and throwaway profiles removed. **Stop condition:** if no configuration reaches zero, record it and stop. On a pass, continue in the same session to W3-SP3 and then W3-SP2 (owner, 2026-12-17), stopping at any failure or stop condition. Implementing a mitigation in Mailven needs separate approval.
 - **Issues:** [WA1](ISSUES.md#wa1).
 
 <a id="w3-sp3"></a>
 
 ### W3-SP3 — Spike: minimal v3 app on GTK4/WebKitGTK 6.0 and GTK3 fallback
 
-- **Status / proposed priority:** blocked / P3 by [WA1](ISSUES.md#wa1) (W3-SP1 stop condition; owner instruction 2026-11-19: do not run). **Dependencies / gates:** owner approval 2026-11-19; [W3-SP1](#w3-sp1) done without a stop; same allowances as W3-SP1 plus a podman/docker container (Ubuntu 24.04+ and GNOME 50 SDK).
+- **Status / proposed priority:** blocked / P3 by [WA1](ISSUES.md#wa1) until [W3-SP1b](#w3-sp1b) passes; then it runs without another approval (owner, 2026-12-17). **Dependencies / gates:** owner approval 2026-11-19; [W3-SP1b](#w3-sp1b) passed; same allowances as W3-SP1 plus a podman/docker container (Ubuntu 24.04+ and GNOME 50 SDK).
 - **Scope / deliverable:** [Blueprint SP-3](docs/wails-v3/MIGRATION_BLUEPRINT.md#spikes): build and launch a minimal v3.1.0 app on GTK4/WebKitGTK 6.0 in clean containers and with the GTK3 fallback; record build logs, launch evidence and package names.
 - **Acceptance:** blueprint SP-3 exit criteria; G0 hashes unchanged; results in `docs/validation/w3-sp3.md` and the decision log; cleanup done. **Stop condition:** if GTK4 cannot be built, record it and ask the owner before continuing.
 - **Issues:** blocked by [WA1](ISSUES.md#wa1).
@@ -1043,10 +1054,90 @@ Shared validation for UX-1–UX-8 (UX-TEST-1–6): Flesch–Kincaid grade ≤ 8 
 
 ### W3-SP2 — Spike: v3 binding generation on the real service set
 
-- **Status / proposed priority:** blocked / P3 by [WA1](ISSUES.md#wa1) (W3-SP1 stop condition; owner instruction 2026-11-19: do not run). **Dependencies / gates:** owner approval 2026-11-19; [W3-SP3](#w3-sp3) done; same allowances as W3-SP1.
+- **Status / proposed priority:** blocked / P3 by [WA1](ISSUES.md#wa1) until [W3-SP1b](#w3-sp1b) passes; then it runs after W3-SP3 without another approval (owner, 2026-12-17). **Dependencies / gates:** owner approval 2026-11-19; [W3-SP3](#w3-sp3) done; same allowances as W3-SP1.
 - **Scope / deliverable:** [Blueprint SP-2](docs/wails-v3/MIGRATION_BLUEPRINT.md#spikes): run `wails3 generate bindings` on a stub of the real service set; check the full method set, promoted extension methods and `models` usability.
 - **Acceptance:** method-set diff against v2 `wailsjs` and a list of shape differences; G0 hashes unchanged; results in `docs/validation/w3-sp2.md` and the decision log; cleanup done.
 - **Issues:** blocked by [WA1](ISSUES.md#wa1).
+
+<a id="w3-s0"></a>
+
+### W3-S0 — Baseline and fixtures
+
+- **Status / proposed priority:** proposed 2026-12-17 / P3. **Dependencies / gates:** owner selection. Runs on `main`'s current Wails v2.16.0 as a measurement baseline only: no v2 upgrade, v2 hardening or v2 exposure check (2026-12-17 owner decision to drop all Wails v2 work; [MA13](ISSUES.md#ma13) declined). Xvfb/compositor installs need separate approval.
+- **Scope / deliverable:** [Blueprint S0](docs/wails-v3/MIGRATION_BLUEPRINT.md#stages) without its v2 CSP hardening: fixtures FX-1 to FX-6, G0 proven on the baseline, PERF-1 to PERF-7 baselines recorded.
+- **Acceptance:** blueprint S0 checks except SEC-3/SEC-4 on v2; `make test` and `make test-ui` pass; evidence in `docs/validation/`.
+
+<a id="w3-s1"></a>
+
+### W3-S1 — Target pin, doctor and spike results
+
+- **Status / proposed priority:** proposed 2026-12-17 / P3. **Dependencies / gates:** owner selection; [W3-SP1b](#w3-sp1b), [W3-SP3](#w3-sp3) and [W3-SP2](#w3-sp2) passed.
+- **Scope / deliverable:** [Blueprint S1](docs/wails-v3/MIGRATION_BLUEPRINT.md#stages): re-check the v3 release, `wails3 doctor`, and record the go/no-go for S2 in the decision log. Creates the long-lived `feat/wails-v3` branch.
+- **Acceptance:** blueprint S1 done criteria; no app change.
+
+<a id="w3-s2"></a>
+
+### W3-S2 — Minimal v3 shell and WA1 mitigation
+
+- **Status / proposed priority:** proposed 2026-12-17 / P3. **Dependencies / gates:** owner selection; [W3-S1](#w3-s1); [W3-S0](#w3-s0) fixtures.
+- **Scope / deliverable:** [Blueprint S2](docs/wails-v3/MIGRATION_BLUEPRINT.md#stages), plus implementing in Mailven the minimal [WA1](ISSUES.md#wa1) mitigation set W3-SP1b recommends (runtime guard, sanitizer URL stripping and/or CSP), which needs its own approval under WA1.
+- **Acceptance:** blueprint S2 checks; the W3-SP1 corpus re-run against Mailven itself shows zero frame-originated `/wails/runtime` calls reaching a bound method.
+
+<a id="w3-s3"></a>
+
+### W3-S3 — Services, generated bindings and event bus
+
+- **Status / proposed priority:** proposed 2026-12-17 / P3. **Dependencies / gates:** owner selection; [W3-S2](#w3-s2). Read `docs/EXT_RULES.md` first.
+- **Scope / deliverable:** [Blueprint S3](docs/wails-v3/MIGRATION_BLUEPRINT.md#stages).
+- **Acceptance:** blueprint S3 checks (FUN-21 zero missing methods, FUN-12, FUN-20, SEC-7, UI suite).
+
+<a id="w3-s4"></a>
+
+### W3-S4 — Native feature port
+
+- **Status / proposed priority:** proposed 2026-12-17 / P3. **Dependencies / gates:** owner selection; [W3-S3](#w3-s3); spikes SP-4 and SP-5 (not yet approved).
+- **Scope / deliverable:** [Blueprint S4](docs/wails-v3/MIGRATION_BLUEPRINT.md#stages).
+- **Acceptance:** blueprint S4 checks.
+
+<a id="w3-s5"></a>
+
+### W3-S5 — Composer on v3 and secure-send verification
+
+- **Status / proposed priority:** proposed 2026-12-17 / P3. **Dependencies / gates:** owner selection; [W3-S4](#w3-s4).
+- **Scope / deliverable:** [Blueprint S5](docs/wails-v3/MIGRATION_BLUEPRINT.md#stages) (Option A: composer process and IPC kept).
+- **Acceptance:** blueprint S5 checks.
+
+<a id="w3-s6"></a>
+
+### W3-S6 — GTK4/WebKitGTK 6.0 engine and native Linux build
+
+- **Status / proposed priority:** proposed 2026-12-17 / P3. **Dependencies / gates:** owner selection; [W3-S5](#w3-s5); spike SP-6 (not yet approved); a GTK4-capable build host.
+- **Scope / deliverable:** [Blueprint S6](docs/wails-v3/MIGRATION_BLUEPRINT.md#stages).
+- **Acceptance:** blueprint S6 checks, including SEC-3 on the real engine.
+
+<a id="w3-s7"></a>
+
+### W3-S7 — Flatpak, Windows, macOS, CI and distribution
+
+- **Status / proposed priority:** proposed 2026-12-17 / P3. **Dependencies / gates:** owner selection; [W3-S6](#w3-s6); owner hardware/CI access for Windows and macOS.
+- **Scope / deliverable:** [Blueprint S7](docs/wails-v3/MIGRATION_BLUEPRINT.md#stages).
+- **Acceptance:** blueprint S7 checks; release dry run with publishing disabled.
+
+<a id="w3-s8"></a>
+
+### W3-S8 — Full regression and cutover
+
+- **Status / proposed priority:** proposed 2026-12-17 / P3. **Dependencies / gates:** owner selection; [W3-S7](#w3-s7); owner approval for cutover.
+- **Scope / deliverable:** [Blueprint S8](docs/wails-v3/MIGRATION_BLUEPRINT.md#stages): G0–G7 on baseline and candidate, cutover and rollback runbooks, merge of `feat/wails-v3` to `main`.
+- **Acceptance:** blueprint S8 done criteria. Resolves [MA13](ISSUES.md#ma13) and closes [WA1](ISSUES.md#wa1) for released builds.
+
+<a id="w3-s9"></a>
+
+### W3-S9 — Optional: native composer windows
+
+- **Status / proposed priority:** proposed 2026-12-17 / P3, optional. **Dependencies / gates:** separate owner approval after W3-S8 ships; spike SP-7.
+- **Scope / deliverable:** [Blueprint S9](docs/wails-v3/MIGRATION_BLUEPRINT.md#stages).
+- **Acceptance:** blueprint S9 checks.
 
 ## Completed scope and historical evidence
 
